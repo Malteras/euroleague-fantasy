@@ -585,6 +585,16 @@ class OfficialDatesTest(unittest.TestCase):
         self.assertEqual(elbuild.official_dates(fx, en, 15), ['KBA-MTA'])
         self.assertEqual(fx, [['2026-12-03', 'KBA', 'MTA', '21:00'], ['2026-12-03', 'EFS', 'VAL', '18:30']])
 
+    def test_played_moved_game_takes_season_schedule(self):
+        # the morning after: the game is played, so el_next no longer has it, but FantaSheet still shows Fri 4 Dec
+        fx = [['2026-12-04', 'KBA', 'MTA'], ['2026-12-04', 'VIR', 'PAR'], ['2026-12-04', 'BJK', 'PAO']]
+        season = [{'r': 15, 'd': '2026-12-03', 't': '21:00', 'h': 'KBA', 'a': 'MTA', 's': '89\u201364'},
+                  {'r': 15, 'd': '2026-12-03', 't': '21:00', 'h': 'VIR', 'a': 'PAR', 's': '83\u201389'},
+                  {'r': 15, 'd': '2026-12-04', 't': '18:00', 'h': 'BJK', 'a': 'PAO'}]
+        self.assertEqual(elbuild.official_dates(fx, {}, 15, season), ['KBA-MTA', 'VIR-PAR'])
+        self.assertEqual(fx, [['2026-12-03', 'KBA', 'MTA', '21:00'], ['2026-12-03', 'VIR', 'PAR', '21:00'],
+                              ['2026-12-04', 'BJK', 'PAO', '18:00']])
+
     def test_no_official_game_leaves_fixture(self):
         fx = [['2026-12-04', 'KBA', 'MTA']]
         self.assertEqual(elbuild.official_dates(fx, None, 15), [])
