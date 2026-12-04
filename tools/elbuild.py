@@ -274,13 +274,18 @@ def el_next(official, n=5):
         out[club] = lst[:n]
     return out
 
-def official_dates(fixtures, elNext, rnd):
+def official_dates(fixtures, elNext, rnd, elSeason=None):
     """FantaSheet's next-game date can lag a moved game (Round 15: KBA–MTA and VIR–PAR shown on Fri 4 Dec, official Thu 3 Dec
     21:00), and then the game has no tip-off time and the wrong turn. Where the official schedule (el_next) has the same
-    home/away game in this round, its date and tip-off win. Changes `fixtures` in place; returns the games it changed."""
+    home/away game in this round, its date and tip-off win. Changes `fixtures` in place; returns the games it changed.
+    el_next lists only games not yet played, so once the moved game is played (Round 15, Thu 3 Dec 21:00) it is gone from
+    there while FantaSheet still shows it on the wrong day; the season schedule (el_season) keeps played games, so it is
+    asked next (the site then showed those two games on Fri 4 Dec with no time, though they had been played)."""
     moved = []
     for f in fixtures:
         o = next((g for g in (elNext or {}).get(f[1], []) if g.get('r') == rnd and g.get('oc') == f[2] and g.get('ha') == 'H'), None)
+        if not o:
+            o = next((dict(d=g.get('d'), t=g.get('t')) for g in elSeason or [] if g.get('r') == rnd and g.get('h') == f[1] and g.get('a') == f[2]), None)
         if not o or not o.get('d'): continue
         new = [o['d'], f[1], f[2]] + ([o['t']] if o.get('t') else f[3:4] if o['d'] == f[0] else [])
         if o['d'] != f[0]: moved.append(f'{f[1]}-{f[2]}')
@@ -681,7 +686,7 @@ def main():
         if filled: print(f'WARNING: Sofascore gave no EuroLeague game for {len(filled)} clubs; used the official schedule:', ' '.join(sorted(filled)))
     except Exception as ex:
         print('WARNING: official schedule failed, next games and tip-off times may be missing', ex)
-    moved = official_dates(fixtures, elNext, nxt_round)
+    moved = official_dates(fixtures, elNext, nxt_round, elSeason)
     if moved: print('fixtures: date or time taken from the official schedule for', ' '.join(moved))
     for f_ in fixtures:
         t_ = times.get(f_[0] + '|' + f_[1]) or times.get(f_[0] + '|' + f_[2])
