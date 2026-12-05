@@ -20,7 +20,7 @@
  "coachPin": null,
  "budget": 110.1,
  "maxT": 4,
- "lam": 20,
+ "lam": 60,
  "noInj": true,
  "chase": false,
  "gems": true,
@@ -54,5 +54,5 @@
   "t": "BJK"
  },
  "maxTAuto": "16:false",
- "savedAt": "2026-12-05T12:40:47.041Z"
+ "savedAt": "2026-12-05T12:41:01.240Z"
 }
