@@ -16,7 +16,8 @@
   23,
   160,
   5,
-  361
+  361,
+  688
  ],
  "starOnly": false,
  "coachPin": null,
@@ -56,5 +57,5 @@
   "t": "BJK"
  },
  "maxTAuto": "16:false",
- "savedAt": "2026-12-11T12:10:51.502Z"
+ "savedAt": "2026-12-11T12:10:55.298Z"
 }
