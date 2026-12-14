@@ -280,15 +280,20 @@ def official_dates(fixtures, elNext, rnd, elSeason=None):
     home/away game in this round, its date and tip-off win. Changes `fixtures` in place; returns the games it changed.
     el_next lists only games not yet played, so once the moved game is played (Round 15, Thu 3 Dec 21:00) it is gone from
     there while FantaSheet still shows it on the wrong day; the season schedule (el_season) keeps played games, so it is
-    asked next (the site then showed those two games on Fri 4 Dec with no time, though they had been played)."""
+    asked next (the site then showed those two games on Fri 4 Dec with no time, though they had been played).
+    FantaSheet can also have home and away the wrong way round (Round 17: PAR–EFS on Wed 16 Dec, official EFS–PAR on Tue
+    15 Dec 18:15); then the official game wins whole, home and away too."""
     moved = []
+    def official(h, a):
+        o = next((g for g in (elNext or {}).get(h, []) if g.get('r') == rnd and g.get('oc') == a and g.get('ha') == 'H'), None)
+        return o or next((dict(d=g.get('d'), t=g.get('t')) for g in elSeason or [] if g.get('r') == rnd and g.get('h') == h and g.get('a') == a), None)
     for f in fixtures:
-        o = next((g for g in (elNext or {}).get(f[1], []) if g.get('r') == rnd and g.get('oc') == f[2] and g.get('ha') == 'H'), None)
-        if not o:
-            o = next((dict(d=g.get('d'), t=g.get('t')) for g in elSeason or [] if g.get('r') == rnd and g.get('h') == f[1] and g.get('a') == f[2]), None)
+        h, a = f[1], f[2]
+        o = official(h, a)
+        if not o and official(a, h): h, a = a, h; o = official(h, a)
         if not o or not o.get('d'): continue
-        new = [o['d'], f[1], f[2]] + ([o['t']] if o.get('t') else f[3:4] if o['d'] == f[0] else [])
-        if o['d'] != f[0]: moved.append(f'{f[1]}-{f[2]}')
+        new = [o['d'], h, a] + ([o['t']] if o.get('t') else f[3:4] if (o['d'], h) == (f[0], f[1]) else [])
+        if (o['d'], h) != (f[0], f[1]): moved.append(f'{h}-{a}')
         f[:] = new
     return moved
 
@@ -687,7 +692,13 @@ def main():
     except Exception as ex:
         print('WARNING: official schedule failed, next games and tip-off times may be missing', ex)
     moved = official_dates(fixtures, elNext, nxt_round, elSeason)
-    if moved: print('fixtures: date or time taken from the official schedule for', ' '.join(moved))
+    if moved:
+        print('fixtures: date or time taken from the official schedule for', ' '.join(moved))
+        for p in players:  # his next game as the official schedule has it (date, home/away)
+            n = p.get('next')
+            if not n or n.get('round') != nxt_round: continue
+            f_ = next((f_ for f_ in fixtures if p['team'] in f_[1:3] and n.get('opp') in f_[1:3]), None)
+            if f_: n['date'], n['ha'] = f_[0], 'H' if f_[1] == p['team'] else 'A'
     for f_ in fixtures:
         t_ = times.get(f_[0] + '|' + f_[1]) or times.get(f_[0] + '|' + f_[2])
         if t_ and len(f_) == 3: f_.append(t_)

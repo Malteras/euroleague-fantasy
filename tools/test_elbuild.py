@@ -595,6 +595,14 @@ class OfficialDatesTest(unittest.TestCase):
         self.assertEqual(fx, [['2026-12-03', 'KBA', 'MTA', '21:00'], ['2026-12-03', 'VIR', 'PAR', '21:00'],
                               ['2026-12-04', 'BJK', 'PAO', '18:00']])
 
+    def test_home_and_away_swapped_takes_official_game(self):
+        # Round 17: FantaSheet had PAR–EFS on Wed 16 Dec; the official game is EFS–PAR on Tue 15 Dec 18:15
+        fx = [['2026-12-16', 'PAR', 'EFS'], ['2026-12-16', 'BJK', 'MIL']]
+        en = {'EFS': [{'r': 17, 'd': '2026-12-15', 't': '18:15', 'oc': 'PAR', 'ha': 'H'}],
+              'BJK': [{'r': 17, 'd': '2026-12-16', 't': '18:00', 'oc': 'MIL', 'ha': 'H'}]}
+        self.assertEqual(elbuild.official_dates(fx, en, 17), ['EFS-PAR'])
+        self.assertEqual(fx, [['2026-12-15', 'EFS', 'PAR', '18:15'], ['2026-12-16', 'BJK', 'MIL', '18:00']])
+
     def test_no_official_game_leaves_fixture(self):
         fx = [['2026-12-04', 'KBA', 'MTA']]
         self.assertEqual(elbuild.official_dates(fx, None, 15), [])
