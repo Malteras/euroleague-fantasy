@@ -33,7 +33,7 @@
  "day": "ALL",
  "sort": "price",
  "only": false,
- "tag": "Soft matchup",
+ "tag": null,
  "dtab": "overview",
  "allGames": true,
  "collapsed": [],
@@ -62,5 +62,5 @@
   "t": "BJK"
  },
  "maxTAuto": "17:false",
- "savedAt": "2026-12-15T21:24:24.481Z"
+ "savedAt": "2026-12-15T21:24:30.429Z"
 }
