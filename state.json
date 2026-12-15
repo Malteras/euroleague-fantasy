@@ -35,7 +35,7 @@
  "day": "ALL",
  "sort": "price",
  "only": false,
- "tag": "Domestic form",
+ "tag": "Status changed",
  "dtab": "overview",
  "allGames": true,
  "collapsed": [],
@@ -64,5 +64,5 @@
   "t": "BJK"
  },
  "maxTAuto": "17:false",
- "savedAt": "2026-12-15T09:12:46.546Z"
+ "savedAt": "2026-12-15T09:12:49.962Z"
 }
