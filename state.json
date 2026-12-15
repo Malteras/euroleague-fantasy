@@ -35,7 +35,7 @@
  "day": "ALL",
  "sort": "price",
  "only": false,
- "tag": null,
+ "tag": "Status changed",
  "dtab": "overview",
  "allGames": false,
  "collapsed": [],
@@ -64,5 +64,5 @@
   "t": "BJK"
  },
  "maxTAuto": "17:false",
- "savedAt": "2026-12-15T09:11:27.364Z"
+ "savedAt": "2026-12-15T09:11:44.366Z"
 }
