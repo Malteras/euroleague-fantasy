@@ -36,7 +36,7 @@
  "sort": "price",
  "only": false,
  "tag": null,
- "dtab": "games",
+ "dtab": "overview",
  "allGames": false,
  "collapsed": [],
  "form": [
@@ -64,5 +64,5 @@
   "t": "BJK"
  },
  "maxTAuto": "17:false",
- "savedAt": "2026-12-15T09:10:09.550Z"
+ "savedAt": "2026-12-15T09:10:20.908Z"
 }
