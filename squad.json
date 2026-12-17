@@ -1,43 +1,43 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-17",
  "players": [
-  38,
+  234,
   17,
   23,
   138,
   118,
-  3,
-  194,
+  160,
+  350,
   361,
   688,
   202
  ],
- "coach": "VIR",
- "bank": 9.9,
+ "coach": "OLY",
+ "bank": 5.2,
  "slots": [
-  38,
+  234,
   17,
   23,
   138,
   118,
-  3,
-  194,
+  160,
+  350,
   361,
   688,
   202
  ],
  "cap": null,
  "names": [
-  "Andrés Feliz",
+  "Nadir Hifi",
   "Evan Fournier",
   "Théo Maledon",
   "Will Clyburn",
   "Aliou Diarra",
-  "Cory Joseph",
-  "Isaac Bonga",
+  "Tyson Carter",
+  "Ognjen Dobric",
   "Dejan Davidovac",
   "Zacharie Perrin",
   "Nikos Rogkavopoulos"
  ],
- "coachName": "Alex Mumbru"
+ "coachName": "Georgios Bartzokas"
 }
