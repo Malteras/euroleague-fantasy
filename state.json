@@ -25,7 +25,7 @@
  "coachPin": "OLY",
  "budget": 111.7,
  "maxT": 4,
- "lam": 60,
+ "lam": 0,
  "noInj": true,
  "chase": true,
  "gems": true,
@@ -63,5 +63,5 @@
   "t": "BJK"
  },
  "maxTAuto": "18:false",
- "savedAt": "2026-12-17T09:12:18.165Z"
+ "savedAt": "2026-12-17T09:12:20.790Z"
 }
