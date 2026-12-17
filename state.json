@@ -34,7 +34,7 @@
  "day": "ALL",
  "sort": "price",
  "only": false,
- "tag": null,
+ "tag": "Tough matchup",
  "dtab": "overview",
  "allGames": true,
  "collapsed": [],
@@ -63,5 +63,5 @@
   "t": "BJK"
  },
  "maxTAuto": "18:false",
- "savedAt": "2026-12-17T09:14:43.780Z"
+ "savedAt": "2026-12-17T09:14:55.217Z"
 }
