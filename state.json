@@ -34,7 +34,7 @@
  "day": "ALL",
  "sort": "price",
  "only": false,
- "tag": "Keep: gaining",
+ "tag": "Consider for next round",
  "dtab": "overview",
  "allGames": false,
  "collapsed": [],
@@ -63,5 +63,5 @@
   "t": "BJK"
  },
  "maxTAuto": "18:false",
- "savedAt": "2026-12-17T09:16:47.329Z"
+ "savedAt": "2026-12-17T09:16:50.123Z"
 }
