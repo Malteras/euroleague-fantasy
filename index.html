@@ -357,12 +357,14 @@ small,.note,.legend,.rb-legend,.sub,.warnbox,footer{max-width:60ch}
 .mkt{background:var(--surface);border:1px solid var(--line);border-radius:16px}
 /* rounded by its first and last rows, not overflow:hidden, so the tooltips in a row are not cut off */
 .mkt>:first-child{border-radius:15px 15px 0 0}.mkt>:last-child{border-radius:0 0 15px 15px}
-.mrow{display:grid;grid-template-columns:40px minmax(150px,1.6fr) 62px 62px 70px 64px 64px 150px minmax(110px,1fr) 40px 40px;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line-soft)}
+.mrow{display:grid;grid-template-columns:40px minmax(150px,1.6fr) 62px 62px 70px 64px 64px 66px 150px minmax(110px,1fr) 40px 40px;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line-soft)}
 .mrow.head{border-top:0;background:var(--raise);font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding-block:9px}
 .mrow.head .sortable{cursor:pointer}
 .mrow.head .sortable.on{color:var(--accent)}
 .mrow.mine{background:linear-gradient(90deg,var(--accent-soft),transparent 45%)}
 .mrow.avoid{opacity:.45}
+.vnote{margin:0 0 10px;max-width:78ch}
+@media (max-width:600px){#vwin{grid-column:1/-1}}
 .who{display:flex;gap:10px;align-items:center;min-width:0;cursor:pointer;background:none;border:0;padding:0;text-align:left}
 .who .jersey{width:34px;height:34px;font-size:11px;border-radius:8px 8px 11px 11px;flex:none}
 .who .jersey::after{width:15px;height:15px;font-size:9.5px;bottom:-4px;right:-4px}
@@ -960,8 +962,8 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:13px}
 }
 @media (max-width:980px){
   .mrow{grid-template-columns:36px minmax(0,1fr) 58px 64px 36px 36px}
-  .mrow .h-be,.mrow .h-ch,.mrow .h-ow,.mrow .h-sp,.mrow .h-op{display:none}
-  .mrow.head .h-be,.mrow.head .h-ch,.mrow.head .h-ow,.mrow.head .h-sp,.mrow.head .h-op{display:none}
+  .mrow .h-be,.mrow .h-ch,.mrow .h-ow,.mrow .h-vl,.mrow .h-sp,.mrow .h-op{display:none}
+  .mrow.head .h-be,.mrow.head .h-ch,.mrow.head .h-ow,.mrow.head .h-vl,.mrow.head .h-sp,.mrow.head .h-op{display:none}
   .mobile-only{display:block}
   /* the row's facts on a narrow screen (facts(): a small label, then the value; one fact never breaks across lines) */
   .mfacts.mobile-only{margin-top:2px;font-size:12px;color:var(--fg)}
@@ -1083,7 +1085,7 @@ function pickBtn(k,p,on){
 }
 // add the id to a pick list, or take it out if it is there
 const toggleId=(a,id)=>a.includes(id)?a.filter(i=>i!==id):[...a,id];
-let state={pins:[],avoids:[],stars:[],starOnly:false,coachPin:null,budget:null,maxT:4,lam:20,noInj:false,chase:false,gems:false,newDom:false,pos:"ALL",day:"ALL",sort:"x",only:false,tag:null,q:"",open:null,dtab:"overview",allGames:false,collapsed:[],form:null,coachView:"round"};
+let state={pins:[],avoids:[],stars:[],starOnly:false,coachPin:null,budget:null,maxT:4,lam:20,noInj:false,chase:false,gems:false,newDom:false,pos:"ALL",day:"ALL",sort:"x",vwin:0,maxPr:null,maxOwn:null,fit:false,only:false,tag:null,q:"",open:null,dtab:"overview",allGames:false,collapsed:[],form:null,coachView:"round"};
 const stopIdx=()=>STOPS.reduce((b,l,i)=>Math.abs(l-state.lam)<Math.abs(STOPS[b]-state.lam)?i:b,0);
 const snapLam=()=>{state.lam=STOPS[stopIdx()];}; // older saves used 0–60 in steps of 5
 try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s)Object.assign(state,s,{open:null,q:""});}catch(e){}
@@ -3216,23 +3218,44 @@ function detail(p){
   const ps=shown(p),m=[["Proj.",ps.played?"TBC":p.x],["Season FPT",p.fpt],["Last 3",p.l3],["Minutes",p.min],["PTS / REB / AST",`${p.pts??"–"} / ${p.reb??"–"} / ${p.ast??"–"}`],["PIR 25-26",p.pir2526??"–"]];
   return `<div class="detail"><div><div class="eyebrow" style="margin-bottom:6px">${facts(`Fantasy points, last ${g.length} games`,"bars in colour beat break-even")}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fantasy points by game against break-even ${p.be}">${grid}${bars}<line x1="${pad}" x2="${W-6}" y1="${by}" y2="${by}" stroke="var(--be)" stroke-width="1.5" stroke-dasharray="5 4"></line><text class="bel" x="${W-8}" y="${by-5}" text-anchor="end">break-even ${p.be}</text></svg></div><div><div class="kv">${m.map(([k,v])=>`<div><b>${v}</b><small>${k}</small></div>`).join("")}</div><p class="note" style="margin:10px 0 0">${p.price.toFixed(1)} cr (${fmt(p.chg??0)} last round). Next: ${p.opp?(p.opp.ha==="H"?"vs ":"@ ")+TEAMS[p.opp.opp][0]:"—"}, ${esc(dayLabel(p.day))}. Expected change ${fmt(r1(p.exp))} cr. Projection: ${p.src==="FantaSheet"?`half FantaSheet xPTS (${p.xpts}), half recent form (${p.own})`:"his recent form"}.${mu!=null?` ${p.opp?TEAMS[p.opp.opp][0]:""} allow ${mu>0?"+":""}${mu}% PIR to ${POSN[p.pos].toLowerCase()}s vs league average.`:""}</p><div class="ptags" style="margin-top:8px">${tagHtml(p,10)}</div></div>${domRows?`<div style="grid-column:1/-1"><div class="eyebrow" style="margin-bottom:4px">${facts("Domestic games","PIR estimated (fouls drawn and blocks against not published)")}</div><div class="panel list">${domRows}</div></div>`:""}</div>`;
 }
+// form:begin
+// Points per credit over a window (the Player market's "Pts / cr", and its Points per credit sort). Fantasy points, the same
+// number as the Last 5 bars: real games only, never a projection, so a player who has played this round counts that game.
+// n: 0 = the season, else his last n games (his log is newest first and holds 5). A game with no minutes is no game. Fewer
+// than n games on record is null, not a smaller average: a 1-game "last 5" would top the list on noise.
+function formOf(p,n){
+  if(!(p.price>0))return null;
+  if(!n)return p.fpt==null?null:{avg:p.fpt,v:p.fpt/p.price,n:p.gp,g:null};
+  const g=(p.log||[]).filter(x=>x.min>0&&x.fpt!=null).slice(0,n);
+  if(g.length<n)return null;
+  const avg=g.reduce((a,x)=>a+x.fpt,0)/n;
+  return {avg,v:avg/p.price,n,g};
+}
+// form:end
+const VWIN=[[0,"Season"],[1,"Last 1"],[3,"Last 3"],[5,"Last 5"]];
+const vwinTxt=n=>n?(n===1?"his last game":`his last ${n} games`):"the season";
+// the cell: points per credit, with the site's tooltip showing where it comes from
+function vCell(p,n){const f=formOf(p,n);
+  if(!f)return `<span class="muted">–</span>`;
+  return `<span class="has-tip" tabindex="0">${f.v.toFixed(2)}${tipPick(n?`Last ${n===1?"game":n+" games"}`:"Season",`${f.v.toFixed(2)} points per credit`,`${r1(f.avg).toFixed(1)} fantasy points ${n?"a game":`a game over ${f.n} games`} ÷ ${p.price.toFixed(1)} cr.${f.g?` His ${n===1?"game":"games, newest first"}: ${f.g.map(x=>x.fpt).join(", ")}.`:""}`)}</span>`;}
 function market(){
   if(state.tag)state.tag=tagKey(state.tag);
   // a day saved in an earlier round is no day of this one: it would hide every player and has no button to undo it
   if(state.day!=="ALL"&&!dayKeys.includes(state.day))state.day="ALL";
   const pins=new Set(state.pins),av=new Set(state.avoids),stars=new Set(state.stars),sq=new Set(result?result.S:[]),mine=new Set(orig.players);
-  let rows=P.filter(p=>(state.pos==="ALL"||p.pos===state.pos)&&(state.day==="ALL"||p.day===state.day)&&(!state.only||pins.has(p.id)||av.has(p.id)||mine.has(p.id))&&(!state.starOnly||stars.has(p.id))&&hasTag(p,state.tag)&&(!state.q||(p.name+" "+(TEAMS[p.team]||[""])[0]+" "+p.team).toLowerCase().includes(state.q.toLowerCase())));
-  const key={x:p=>projKey(shown(p)),exp:crShown,val:p=>p.val,price:p=>p.price,min:p=>p.min||0,pop:p=>p.pop??-1}[state.sort];
+  let rows=P.filter(p=>(state.pos==="ALL"||p.pos===state.pos)&&(state.day==="ALL"||p.day===state.day)&&(!state.only||pins.has(p.id)||av.has(p.id)||mine.has(p.id))&&(!state.starOnly||stars.has(p.id))&&hasTag(p,state.tag)&&(!state.fit||!p.out)&&(state.maxPr==null||p.price<=state.maxPr)&&(state.maxOwn==null||(p.pop!=null&&p.pop<=state.maxOwn))&&(!state.q||(p.name+" "+(TEAMS[p.team]||[""])[0]+" "+p.team).toLowerCase().includes(state.q.toLowerCase())));
+  const key={x:p=>projKey(shown(p)),exp:crShown,val:p=>{const f=formOf(p,state.vwin);return f?f.v:-1;},price:p=>p.price,min:p=>p.min||0,pop:p=>p.pop??-1}[state.sort];
   rows.sort((a,b)=>key(b)-key(a));
-  const head=`<div class="mrow head"><span></span><span>Player</span><span class="cell-num c-pr sortable ${state.sort==="price"?"on":""}" data-sort="price">Price</span><span class="cell-num h-be">B-even</span><span class="cell-num c-pj sortable ${state.sort==="x"?"on":""}" data-sort="x">Proj.</span><span class="cell-num sortable h-ch ${state.sort==="exp"?"on":""}" data-sort="exp">± cr</span><span class="cell-num sortable h-ow ${state.sort==="pop"?"on":""}" data-sort="pop">Owned</span><span class="h-sp">Last 5</span><span class="h-op">Next game</span><span></span><span></span></div>`;
+  const head=`<div class="mrow head"><span></span><span>Player</span><span class="cell-num c-pr sortable ${state.sort==="price"?"on":""}" data-sort="price">Price</span><span class="cell-num h-be">B-even</span><span class="cell-num c-pj sortable ${state.sort==="x"?"on":""}" data-sort="x">Proj.</span><span class="cell-num sortable h-ch ${state.sort==="exp"?"on":""}" data-sort="exp">± cr</span><span class="cell-num sortable h-ow ${state.sort==="pop"?"on":""}" data-sort="pop">Owned</span><span class="cell-num sortable h-vl ${state.sort==="val"?"on":""}" data-sort="val">Pts / cr</span><span class="h-sp">Last 5</span><span class="h-op">Next game</span><span></span><span></span></div>`;
   const body=rows.map(p=>`<div class="mrow${mine.has(p.id)?" mine":""}${av.has(p.id)?" avoid":""}">
     ${pickBtn("pin",p,pins.has(p.id))}
-    <div class="who-c"><button type="button" class="who" data-open="${p.id}" aria-haspopup="dialog">${jersey(p.team,p.pos)}<span class="t"><b>${esc(p.name)}</b><small>${facts(TEAMS[p.team][0],POSN[p.pos],mine.has(p.id)&&"your squad",sq.has(p.id)&&!mine.has(p.id)&&"in proposal")}</small><span class="mfacts mobile-only">${facts(["Next",(n=>n?`${n.ha==="H"?"vs":"@"} ${n.opp} ${esc(nextShort(n))}${n.round!=null&&n.round!==D.round?` (R${n.round})`:""}`:null)(nextG(p))],[shown(p).played&&shown(p).cr!=null?"Value":"Exp. change",`<span class="${crShown(p)>0?"pos":crShown(p)<0?"neg":""}">${fmt(crShown(p))} cr</span>`],["Owned",p.pop!=null?`${p.pop}%`:null])}</span></span></button><span class="ptags">${tagTipHtml(p,3)}</span></div>
+    <div class="who-c"><button type="button" class="who" data-open="${p.id}" aria-haspopup="dialog">${jersey(p.team,p.pos)}<span class="t"><b>${esc(p.name)}</b><small>${facts(TEAMS[p.team][0],POSN[p.pos],mine.has(p.id)&&"your squad",sq.has(p.id)&&!mine.has(p.id)&&"in proposal")}</small><span class="mfacts mobile-only">${facts(["Next",(n=>n?`${n.ha==="H"?"vs":"@"} ${n.opp} ${esc(nextShort(n))}${n.round!=null&&n.round!==D.round?` (R${n.round})`:""}`:null)(nextG(p))],[shown(p).played&&shown(p).cr!=null?"Value":"Exp. change",`<span class="${crShown(p)>0?"pos":crShown(p)<0?"neg":""}">${fmt(crShown(p))} cr</span>`],["Owned",p.pop!=null?`${p.pop}%`:null],["Pts / cr",(f=>f?f.v.toFixed(2):null)(formOf(p,state.vwin))])}</span></span></button><span class="ptags">${tagTipHtml(p,3)}</span></div>
     <span class="cell-num c-pr">${p.price.toFixed(1)}</span>
     <span class="cell-num h-be muted">${p.be}</span>
     <span class="cell-num c-pj big">${projCell(p)}</span>
     <span class="cell-num h-ch ${crShown(p)>=0?"pos":"neg"}">${fmt(crShown(p))}</span>
     <span class="cell-num h-ow">${p.pop!=null?`${p.pop}%<small class="own-chg ${p.popChg>0?"pos":p.popChg<0?"neg":""}">${p.popChg?(p.popChg>0?"▲":"▼")+Math.abs(p.popChg):""}</small>`:'<span class="muted">–</span>'}</span>
+    <span class="cell-num h-vl">${vCell(p,state.vwin)}</span>
     <span class="h-sp">${spark(p)}</span>
     ${(n=>`<span class="opp h-op"><b>${n?(n.ha==="H"?"vs ":"@ ")+(TEAMS[n.opp]||[n.opp])[0]:"—"}</b><small>${n?facts(n.round!=null&&`R${n.round}`,esc(nextWhen(n))):""}</small></span>`)(nextG(p))}
     ${pickBtn("no",p,av.has(p.id))}
@@ -3243,11 +3266,16 @@ function market(){
   <div class="seg" id="pos">${["ALL","G","F","C"].map(v=>`<button type="button" data-v="${v}" class="${state.pos===v?"on":""}">${v==="ALL"?"All":v}</button>`).join("")}</div>
   <div class="seg" id="day">${["ALL",...dayKeys].map(v=>`<button type="button" data-v="${v}" class="${state.day===v?"on":""}">${v==="ALL"?"Any day":esc(dayShort(v))}</button>`).join("")}</div>
   <select id="sort" aria-label="Sort by">${[["x","Projection"],["exp","Expected price change"],["val","Points per credit"],["price","Price"],["min","Minutes"],["pop","Ownership"]].map(([v,l])=>`<option value="${v}" ${state.sort===v?"selected":""}>Sort: ${l}</option>`).join("")}</select>
+  <div class="seg" id="vwin" role="group" aria-label="Points per credit over">${VWIN.map(([v,l])=>`<button type="button" data-v="${v}" class="${state.vwin===v?"on":""}" aria-pressed="${state.vwin===v}">${l}</button>`).join("")}</div>
+  <select id="maxPr" aria-label="Highest price">${[[null,"Any price"],[6,"Up to 6 cr"],[8,"Up to 8 cr"],[10,"Up to 10 cr"],[12,"Up to 12 cr"]].map(([v,l])=>`<option value="${v??""}" ${state.maxPr===v?"selected":""}>${l}</option>`).join("")}</select>
+  <select id="maxOwn" aria-label="Highest ownership">${[[null,"Any ownership"],[5,"Owned ≤ 5%"],[10,"Owned ≤ 10%"],[20,"Owned ≤ 20%"]].map(([v,l])=>`<option value="${v??""}" ${state.maxOwn===v?"selected":""}>${l}</option>`).join("")}</select>
+  <button type="button" class="chip-toggle${state.fit?" on":""}" id="fit" aria-pressed="${!!state.fit}">Fit only</button>
   <button type="button" class="chip-toggle${state.only?" on":""}" id="only" aria-pressed="${state.only}">My squad &amp; picks</button>
   <button type="button" class="chip-toggle${state.starOnly?" on":""}" id="starOnly" aria-pressed="${!!state.starOnly}">Shortlist</button>
   <select id="tagf" aria-label="Filter by tag"><option value="">Any tag</option>${(()=>{const tc=tagCounts(P);if(state.tag&&!tc.some(([k])=>k===state.tag))tc.push([state.tag,0]);
     return tc.map(([k,n])=>`<option value="${esc(k)}" ${state.tag===k?"selected":""}>${esc(k==="DTD"?"DTD, may play":k)} (${n})</option>`).join("");})()}</select>
   ${(state.pins.length||state.avoids.length||state.coachPin)?'<button type="button" class="chip-toggle" id="clear">Clear picks</button>':""}</div>
+  <p class="note vnote">Pts / cr: fantasy points a game over ${vwinTxt(state.vwin)} ÷ price, real games only. ${state.vwin?`A player with fewer than ${state.vwin} games on record shows – and sorts last. `:""}Pick a window, then cap the price and ownership to find cheap players few teams own. Fit only leaves out players who are out.</p>
   <div class="mkt">${head}${body||`<div class="lrow"><span class="note">${state.starOnly&&!stars.size?"No players on your shortlist: tap ☆ on a player to add him.":"No players match these filters."}</span></div>`}</div></section>`;
 }
 // coachFive:begin
@@ -4272,6 +4300,10 @@ function bind(){
   document.querySelectorAll("#pos button").forEach(b=>b.onclick=()=>{state.pos=b.dataset.v;rerender();});
   document.querySelectorAll("#day button").forEach(b=>b.onclick=()=>{state.day=b.dataset.v;rerender();});
   const so=$("#sort");if(so)so.onchange=e=>{state.sort=e.target.value;rerender();};
+  document.querySelectorAll("#vwin button").forEach(b=>b.onclick=()=>{state.vwin=+b.dataset.v;state.sort="val";rerender();});
+  const mp=$("#maxPr");if(mp)mp.onchange=e=>{state.maxPr=e.target.value===""?null:+e.target.value;rerender();};
+  const mo=$("#maxOwn");if(mo)mo.onchange=e=>{state.maxOwn=e.target.value===""?null:+e.target.value;rerender();};
+  const fi=$("#fit");if(fi)fi.onclick=()=>{state.fit=!state.fit;rerender();};
   document.querySelectorAll("[data-sort]").forEach(b=>b.onclick=()=>{state.sort=b.dataset.sort;rerender();});
   const on1=$("#only");if(on1)on1.onclick=()=>{state.only=!state.only;rerender();};
   const so1=$("#starOnly");if(so1)so1.onclick=()=>{state.starOnly=!state.starOnly;rerender();};
