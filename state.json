@@ -34,7 +34,7 @@
  "day": "ALL",
  "sort": "price",
  "only": false,
- "tag": "Captain option",
+ "tag": "DTD",
  "dtab": "overview",
  "allGames": false,
  "collapsed": [],
@@ -63,5 +63,5 @@
   "t": "BJK"
  },
  "maxTAuto": "18:false",
- "savedAt": "2026-12-17T09:16:40.964Z"
+ "savedAt": "2026-12-17T09:16:45.507Z"
 }
