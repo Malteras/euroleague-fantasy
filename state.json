@@ -34,7 +34,7 @@
  "day": "ALL",
  "sort": "price",
  "only": false,
- "tag": "Keep: price steady",
+ "tag": "Captain option",
  "dtab": "overview",
  "allGames": false,
  "collapsed": [],
@@ -63,5 +63,5 @@
   "t": "BJK"
  },
  "maxTAuto": "18:false",
- "savedAt": "2026-12-17T09:16:38.499Z"
+ "savedAt": "2026-12-17T09:16:40.964Z"
 }
