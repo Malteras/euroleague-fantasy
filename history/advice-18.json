@@ -1,0 +1,484 @@
+{
+ "round": 18,
+ "deadline": "2026-12-17",
+ "snapshotTaken": "2026-12-17",
+ "code": "9906741",
+ "squad": {
+  "players": [
+   38,
+   17,
+   23,
+   138,
+   118,
+   3,
+   194,
+   361,
+   688,
+   202
+  ],
+  "coach": "VIR",
+  "cap": null,
+  "bank": 9.9
+ },
+ "proposals": [
+  {
+   "mode": "q",
+   "lam": 0,
+   "pts": 168.8,
+   "cost": 111,
+   "trades": [
+    {
+     "out": {
+      "id": 38,
+      "short": "Feliz",
+      "team": "RMB",
+      "pos": "G",
+      "price": 9.4,
+      "x": 8.7
+     },
+     "in": {
+      "id": 130,
+      "short": "Hall",
+      "team": "MIL",
+      "pos": "G",
+      "price": 9.5,
+      "x": 14.7
+     }
+    },
+    {
+     "out": {
+      "id": 23,
+      "short": "Maledon",
+      "team": "RMB",
+      "pos": "G",
+      "price": 14.9,
+      "x": 7.5
+     },
+     "in": {
+      "id": 73,
+      "short": "Bryant",
+      "team": "HTA",
+      "pos": "G",
+      "price": 17.1,
+      "x": 20.4
+     }
+    },
+    {
+     "out": {
+      "id": 118,
+      "short": "Diarra",
+      "team": "VIR",
+      "pos": "C",
+      "price": 13.5,
+      "x": 20
+     },
+     "in": {
+      "id": 66,
+      "short": "Wright",
+      "team": "MIL",
+      "pos": "C",
+      "price": 17.1,
+      "x": 25
+     }
+    },
+    {
+     "coach": true,
+     "out": {
+      "team": "VIR",
+      "short": "Alex Mumbru",
+      "price": 5.1,
+      "x": 2.2
+     },
+     "in": {
+      "team": "FBT",
+      "short": "Saras Jasikevicius",
+      "price": 8.4,
+      "x": 14.3
+     }
+    }
+   ],
+   "squad": [
+    130,
+    17,
+    73,
+    138,
+    66,
+    3,
+    194,
+    361,
+    688,
+    202
+   ],
+   "coach": "FBT"
+  },
+  {
+   "mode": "m",
+   "lam": 0,
+   "pts": 166,
+   "cost": 110.2,
+   "trades": [
+    {
+     "out": {
+      "id": 38,
+      "short": "Feliz",
+      "team": "RMB",
+      "pos": "G",
+      "price": 9.4,
+      "x": 8.7
+     },
+     "in": {
+      "id": 130,
+      "short": "Hall",
+      "team": "MIL",
+      "pos": "G",
+      "price": 9.5,
+      "x": 15.5
+     }
+    },
+    {
+     "out": {
+      "id": 23,
+      "short": "Maledon",
+      "team": "RMB",
+      "pos": "G",
+      "price": 14.9,
+      "x": 7.5
+     },
+     "in": {
+      "id": 73,
+      "short": "Bryant",
+      "team": "HTA",
+      "pos": "G",
+      "price": 17.1,
+      "x": 20.9
+     }
+    },
+    {
+     "out": {
+      "id": 3,
+      "short": "Joseph",
+      "team": "OLY",
+      "pos": "G",
+      "price": 6.8,
+      "x": 5.5
+     },
+     "in": {
+      "id": 300,
+      "short": "Simmons",
+      "team": "KBA",
+      "pos": "G",
+      "price": 9.6,
+      "x": 14.2
+     }
+    },
+    {
+     "coach": true,
+     "out": {
+      "team": "VIR",
+      "short": "Alex Mumbru",
+      "price": 5.1,
+      "x": 2.2
+     },
+     "in": {
+      "team": "FBT",
+      "short": "Saras Jasikevicius",
+      "price": 8.4,
+      "x": 14.3
+     }
+    }
+   ],
+   "squad": [
+    130,
+    17,
+    73,
+    138,
+    118,
+    300,
+    194,
+    361,
+    688,
+    202
+   ],
+   "coach": "FBT"
+  },
+  {
+   "mode": "q",
+   "lam": 20,
+   "pts": 168.8,
+   "cost": 111,
+   "trades": [
+    {
+     "out": {
+      "id": 38,
+      "short": "Feliz",
+      "team": "RMB",
+      "pos": "G",
+      "price": 9.4,
+      "x": 8.7
+     },
+     "in": {
+      "id": 130,
+      "short": "Hall",
+      "team": "MIL",
+      "pos": "G",
+      "price": 9.5,
+      "x": 14.7
+     }
+    },
+    {
+     "out": {
+      "id": 23,
+      "short": "Maledon",
+      "team": "RMB",
+      "pos": "G",
+      "price": 14.9,
+      "x": 7.5
+     },
+     "in": {
+      "id": 73,
+      "short": "Bryant",
+      "team": "HTA",
+      "pos": "G",
+      "price": 17.1,
+      "x": 20.4
+     }
+    },
+    {
+     "out": {
+      "id": 118,
+      "short": "Diarra",
+      "team": "VIR",
+      "pos": "C",
+      "price": 13.5,
+      "x": 20
+     },
+     "in": {
+      "id": 66,
+      "short": "Wright",
+      "team": "MIL",
+      "pos": "C",
+      "price": 17.1,
+      "x": 25
+     }
+    },
+    {
+     "coach": true,
+     "out": {
+      "team": "VIR",
+      "short": "Alex Mumbru",
+      "price": 5.1,
+      "x": 2.2
+     },
+     "in": {
+      "team": "FBT",
+      "short": "Saras Jasikevicius",
+      "price": 8.4,
+      "x": 14.3
+     }
+    }
+   ],
+   "squad": [
+    130,
+    17,
+    73,
+    138,
+    66,
+    3,
+    194,
+    361,
+    688,
+    202
+   ],
+   "coach": "FBT"
+  },
+  {
+   "mode": "m",
+   "lam": 20,
+   "pts": 166,
+   "cost": 110.2,
+   "trades": [
+    {
+     "out": {
+      "id": 38,
+      "short": "Feliz",
+      "team": "RMB",
+      "pos": "G",
+      "price": 9.4,
+      "x": 8.7
+     },
+     "in": {
+      "id": 130,
+      "short": "Hall",
+      "team": "MIL",
+      "pos": "G",
+      "price": 9.5,
+      "x": 15.5
+     }
+    },
+    {
+     "out": {
+      "id": 23,
+      "short": "Maledon",
+      "team": "RMB",
+      "pos": "G",
+      "price": 14.9,
+      "x": 7.5
+     },
+     "in": {
+      "id": 73,
+      "short": "Bryant",
+      "team": "HTA",
+      "pos": "G",
+      "price": 17.1,
+      "x": 20.9
+     }
+    },
+    {
+     "out": {
+      "id": 3,
+      "short": "Joseph",
+      "team": "OLY",
+      "pos": "G",
+      "price": 6.8,
+      "x": 5.5
+     },
+     "in": {
+      "id": 300,
+      "short": "Simmons",
+      "team": "KBA",
+      "pos": "G",
+      "price": 9.6,
+      "x": 14.2
+     }
+    },
+    {
+     "coach": true,
+     "out": {
+      "team": "VIR",
+      "short": "Alex Mumbru",
+      "price": 5.1,
+      "x": 2.2
+     },
+     "in": {
+      "team": "FBT",
+      "short": "Saras Jasikevicius",
+      "price": 8.4,
+      "x": 14.3
+     }
+    }
+   ],
+   "squad": [
+    130,
+    17,
+    73,
+    138,
+    118,
+    300,
+    194,
+    361,
+    688,
+    202
+   ],
+   "coach": "FBT"
+  }
+ ],
+ "lineup": {
+  "pts": 131,
+  "court": [
+   {
+    "id": 17,
+    "short": "Fournier",
+    "team": "OLY",
+    "pos": "G",
+    "price": 11.7,
+    "x": 18.8
+   },
+   {
+    "id": 138,
+    "short": "Clyburn",
+    "team": "FBT",
+    "pos": "F",
+    "price": 11.9,
+    "x": 17.4
+   },
+   {
+    "id": 194,
+    "short": "Bonga",
+    "team": "PAO",
+    "pos": "F",
+    "price": 9.3,
+    "x": 10.7
+   },
+   {
+    "id": 118,
+    "short": "Diarra",
+    "team": "VIR",
+    "pos": "C",
+    "price": 13.5,
+    "x": 20
+   },
+   {
+    "id": 688,
+    "short": "Perrin",
+    "team": "KBA",
+    "pos": "C",
+    "price": 9.8,
+    "x": 18.1
+   }
+  ],
+  "six": {
+   "id": 38,
+   "short": "Feliz",
+   "team": "RMB",
+   "pos": "G",
+   "price": 9.4,
+   "x": 8.7
+  },
+  "bench": [
+   {
+    "id": 23,
+    "short": "Maledon",
+    "team": "RMB",
+    "pos": "G",
+    "price": 14.9,
+    "x": 7.5
+   },
+   {
+    "id": 3,
+    "short": "Joseph",
+    "team": "OLY",
+    "pos": "G",
+    "price": 6.8,
+    "x": 6.1
+   },
+   {
+    "id": 361,
+    "short": "Davidovac",
+    "team": "CZV",
+    "pos": "F",
+    "price": 4.9,
+    "x": 5.6
+   },
+   {
+    "id": 202,
+    "short": "Rogkavopoulos",
+    "team": "PAO",
+    "pos": "F",
+    "price": 4.5,
+    "x": 4.5
+   }
+  ],
+  "captain": [
+   {
+    "id": 138,
+    "short": "Clyburn",
+    "keepAt": 20
+   },
+   {
+    "id": 118,
+    "short": "Diarra",
+    "keepAt": null
+   }
+  ]
+ }
+}

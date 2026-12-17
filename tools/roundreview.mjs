@@ -15,7 +15,40 @@ const src = [line("const TEAMS="), "const r1=v=>Math.round(v*10)/10;", line("con
   line("let D,P,byId,C,"), line("let LOOK_ON="), line("let state="),
   cut("// teamModel:begin", "// teamModel:end"), cut("// project:begin", "// project:end"), cut("// review:begin", "// review:end"),
   cut("// optimiser:begin", "// optimiser:end"), cut("// roundReview:begin", "// roundReview:end")].join("\n");
-export const { roundReview, STOPS, project } = new Function(src + "\nreturn {roundReview,STOPS,project};")();
+// lineupOn: a squad (ids and coach) with the lineup and captain the site would have advised at the deadline, counted with the
+// actual points: court and 6th man 100%, bench 50%, the captain plan's armband kept while he scores its keep mark, plus the
+// coach. The same counting as roundReview's count(); only the squad is his own instead of the proposal's.
+const lineupSrc = `
+function lineupOn(snap,ids,coach,mode){
+  const A=snap.actual.players,B=snap.actual.coaches||{},fpt=id=>(A[id]&&A[id].fpt)||0;
+  return withRound(roundWorld(snap,"lineup:"+snap.round+":"+ids.join(),0),()=>withMode(mode||"q",()=>{
+    const ev=evalSquad(ids,coach),L=ev.L,mult={};
+    L.st.forEach(p=>mult[p.id]=1);if(L.six)mult[L.six.id]=1;L.bench.forEach(p=>mult[p.id]=.5);
+    let cap=null;for(const s of ev.cap.path){cap=s.p.id;if(s.keepAt==null||fpt(cap)>=s.keepAt)break;}
+    if(cap!=null)mult[cap]=2;
+    return {pts:r1(Object.entries(mult).reduce((a,[id,m])=>a+fpt(+id)*m,0)+(B[coach]??0)),cap,court:L.st.map(p=>p.id)};
+  }));
+}`;
+// proposalOn / lineupPlan: the same two pieces before the round, with no actual points (the advice log, tools/log_advice.mjs).
+// proposalOn: the trades the planner proposes from his squad at the snapshot, with each player's projection.
+// lineupPlan: his squad's lineup, captain walk and projection as the site would show them at the deadline.
+const adviceSrc = `
+function adviceSide(p){return {id:p.id,short:p.short||p.name.split(" ").slice(-1)[0],team:p.team,pos:p.pos,price:p.price,x:p.x};}
+function proposalOn(snap,lam,mode){
+  return withRound(roundWorld(snap,"advice:"+snap.round+":"+mode+":"+lam,lam),()=>withMode(mode,()=>{
+    const r=optimise(),trades=tradePairs(r).filter(([o,i])=>o!=null&&i!=null).map(([o,i])=>({out:adviceSide(byId[o]),in:adviceSide(byId[i])}));
+    if(r.coach!==orig.coach){const c=t=>{const k=coachByTeam[t];return {team:t,short:k?k.name:t,price:k?k.price:0,x:k?k.x:null};};trades.push({coach:true,out:c(orig.coach),in:c(r.coach)});}
+    return {mode,lam,pts:r1(r.ev.pts),cost:r1(r.cost),trades,squad:r.S.slice(),coach:r.coach};
+  }));
+}
+function lineupPlan(snap,ids,coach,mode){
+  return withRound(roundWorld(snap,"advice-lineup:"+snap.round+":"+ids.join(),0),()=>withMode(mode||"q",()=>{
+    const ev=evalSquad(ids,coach),L=ev.L;
+    return {pts:r1(ev.pts),court:L.st.map(adviceSide),six:L.six?adviceSide(L.six):null,bench:L.bench.map(adviceSide),
+      captain:ev.cap.path.map(s=>({id:s.p.id,short:adviceSide(s.p).short,keepAt:s.keepAt??null}))};
+  }));
+}`;
+export const { roundReview, STOPS, project, lineupOn, proposalOn, lineupPlan } = new Function(src + lineupSrc + adviceSrc + "\nreturn {roundReview,STOPS,project,lineupOn,proposalOn,lineupPlan};")();
 
 // Matchup vs result (#58): for each player who played, his matchup at the deadline (the snapshot's defence) against
 // (points − deadline projection) ÷ deadline projection. Players projected under MIN_X are left out: a tiny projection turns

@@ -6,7 +6,7 @@
 // Run: node tools/backtest.mjs [firstRound] [lastRound]
 import { readFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { roundReview, matchupLine } from "./roundreview.mjs";
+import { roundReview, matchupLine, lineupOn } from "./roundreview.mjs";
 
 const root = new URL("..", import.meta.url).pathname;
 const [from = 7, to = 99] = process.argv.slice(2).map(Number);
@@ -23,6 +23,8 @@ function saves() {
   return out.sort((a, b) => a.updated.localeCompare(b.updated));
 }
 const SAVES = saves();
+// league.json (tools/log_league.py): his rank after each round, when he has recorded it
+const LEAGUE = (() => { try { return JSON.parse(readFileSync(`${root}history/league.json`, "utf8")).rounds || {}; } catch { return {}; } })();
 
 const VARIANTS = [["q", 0, "P1 points"], ["m", 0, "P2 points"], ["q", 20, "P1 default"], ["m", 20, "P2 default"]];
 const sum = a => a.reduce((x, y) => x + y, 0), mean = a => a.length ? sum(a) / a.length : NaN;
@@ -43,6 +45,8 @@ for (let r = from; r <= to; r++) {
   const mine = (sq.players || []).slice(0, 10), A = snap.actual.players;
   const cr = ids => sum(ids.map(i => (A[i] && A[i].cr) || 0));
   const row = { r, src, mine, coach: sq.coach, cr: cr(mine), runs: {} };
+  // his squad with the lineup and captain the site would have advised from the deadline projections
+  try { row.adv = lineupOn(snap, mine, sq.coach, "q"); } catch (e) { row.adv = null; }
   for (const [mode, lam, name] of VARIANTS) {
     const V = roundReview(snap, saved, { mode, lam });
     if (!V) continue;
@@ -62,6 +66,23 @@ for (const x of rows)
   console.log(`R${String(x.r).padEnd(4)} ${x.src.padEnd(8)} ${f1(x.you).padStart(6)}  ${f1(x.best).padStart(6)} ${("(" + x.bestN + " tr)").padEnd(9)}  ` +
     VARIANTS.map(v => f1(x.runs[v[2]]?.pts).padStart(6).padEnd(11)).join(" ") + `  | ${sg(x.cr).padStart(5)}  ${sg(x.runs["P2 points"]?.cr).padStart(5)}`);
 console.log("");
+const lg = rows.filter(x => LEAGUE[x.r]);
+if (lg.length) {
+  console.log("League (history/league.json):");
+  for (const x of lg) { const e = LEAGUE[x.r]; console.log(`  R${String(x.r).padEnd(3)} rank ${e.rank}/${e.of}${e.points != null ? `, ${e.points} points` : ""}${e.leader != null ? `, leader ${e.leader}` : ""}${e.average != null ? `, average ${e.average}` : ""}`); }
+  console.log("");
+} else console.log("League: no ranks recorded yet (python3 -I tools/log_league.py ROUND --rank R --of 10 --points P).\n");
+const logged = rows.filter(x => existsSync(`${root}history/advice-${x.r}.json`)).length;
+console.log(`Advice logged at the deadline (history/advice-N.json): ${logged} of ${rows.length} rounds. Proposals above are run again today; logged ones are what the planner said then.\n`);
+// the same squad, lineup and captain from the site's advice
+const L = rows.filter(x => x.adv);
+if (L.length) {
+  const d = L.map(x => x.adv.pts - x.you);
+  console.log("Your squad, with the lineup and captain the site would have advised at the deadline (counted with the real points):");
+  for (const x of L) console.log(`  R${String(x.r).padEnd(3)} you ${f1(x.you).padStart(6)}  advice ${f1(x.adv.pts).padStart(6)}  ${sg(x.adv.pts - x.you)}`);
+  console.log(`  Advice beats you in ${d.filter(v => v > 0).length} of ${d.length} rounds; a round ${sg(mean(d))} ± ${f1(se(d))} (1 standard error), ${sg(sum(d))} over ${d.length} rounds.`);
+  console.log("  Note: your own score includes the captain and lineup moves you made between turns; the advice is the deadline plan.\n");
+}
 console.log(`Rounds: ${rows.length}.  Total points: you ${f1(sum(rows.map(x => x.you)))}, hindsight best ${f1(sum(rows.map(x => x.best)))}`);
 for (const [, , name] of VARIANTS) {
   const d = rows.filter(x => x.runs[name]).map(x => x.runs[name].pts - x.you);
