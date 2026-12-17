@@ -34,8 +34,13 @@ A scheduled Claude task runs Monday–Friday at 08:58 (Europe/Sarajevo). Monday 
 1. runs `python3 -I tools/elbuild.py <work_dir> data.json data.json.new`,
 2. adds the written bits the script can't produce: EuroLeague results, news, the bottom-line summary, the free-trade windows and the injury list (`results`, `news`, `report`, `tradeWindow`, `tradeWindows`, `injuries` in `data.json`),
 3. runs `python3 -I tools/elbuild.py --history data.json history` on the finished `data.json`. On or before a round's deadline day it writes `history/round-N.json` once (never overwritten); on every run it records `played` there from his latest save in the round; after the round's last game day it fills that file's `actual` (each part only once),
+3b. runs `node tools/log_advice.mjs` (writes `history/advice-N.json` once for a round that has no actual points yet: the planner's proposals from his squad, and his lineup and captain, as the site would show them at the deadline; the one record of what the advice was, since the code changes between rounds),
 4. runs `python3 -I tools/elbuild.py --alerts <previous data.json> data.json` (the previous one is `git show HEAD:data.json`). It writes `alerts`: players whose status (injury list entry, else FantaSheet flag, else Available) changed since then. The site shows his players' alerts in a "Status changed" banner at the top of My team and tags the others in the Player market,
 5. commits `data.json` and `history/` to `main`. GitHub Pages republishes the site within a minute or two.
+
+## Is the advice working?
+
+`node tools/backtest.mjs` scores every finished round with the real points: his team, the planner's proposals (Proposal 1 and 2), his squad with the site's lineup and captain advice, and the best team in hindsight, each with its standard error. `python3 -I tools/fit_model.py` checks the model's chance-he-plays against the rounds on file. `python3 -I tools/log_league.py ROUND --rank R --of 10 --points P` records his league rank after a round (`history/league.json`), the one result the builder cannot read; the backtest prints it. What was tested and found: docs/adr/0005-the-player-model-is-near-its-limit.md.
 
 ## Run it yourself
 

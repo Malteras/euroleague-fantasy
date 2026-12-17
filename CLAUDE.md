@@ -33,6 +33,12 @@ last game day fills `actual` in history/round-N.json (`elbuild.py --history`: ea
 change; each coach's points) and commits it. "Round N, turn by turn" shows past rounds from these files and the matchup
 line pools them. Never delete, rewrite or skip a history file; if a round's actuals are missing, fill them and say so.
 
+Advice is logged so it can be judged: the first run of a round, after `elbuild.py --history`, runs `node tools/log_advice.mjs`
+(history/advice-N.json, written once, never overwritten). After a round, ask him for his league rank and points and record
+them with `python3 -I tools/log_league.py` (history/league.json); `node tools/backtest.mjs` then shows how his team, the
+planner and the site's lineup advice did, with the real points and their uncertainty. Quote its numbers with the "±", never
+as a win: 11 rounds is few.
+
 The report text (summary, news, injuries, anything written into data.json) never joins facts with " · ": write a
 sentence, or one fact per line (docs/mistakes.md, #61).
 

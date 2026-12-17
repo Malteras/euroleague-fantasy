@@ -16,7 +16,8 @@ const { turnReview, actualLogs } = new Function(src + "\nreturn {turnReview,actu
 const near = (a, b, tol = 0.01) => assert.ok(Math.abs(a - b) < tol, `${a} vs ${b}`);
 // no results in the logs and no xPTS, so each projection is his form: .6 × (average of the last 3) + .4 × fpt
 const log = f => [1, 2, 3].map(i => ({ d: `2026-10-0${i}`, fpt: f, min: 25, opp: "X", ha: "H", res: "" }));
-const pl = (id, team, pos, f, extra = {}) => ({ id, name: `P${id} Name${id}`, team, pos, price: 10, xpts: 0, fpt: f, log: log(f), ...extra });
+// price 25: no projection here is above 0.8 × price, so the cut for projections far above the price (docs/adr/0006) leaves them as they are
+const pl = (id, team, pos, f, extra = {}) => ({ id, name: `P${id} Name${id}`, team, pos, price: 25, xpts: 0, fpt: f, log: log(f), ...extra });
 const W = "2026-10-21", T = "2026-10-22";
 // Round 7, two turns: PAO and KBA on Wednesday, OLY and ZAL on Thursday.
 // Slots: 1-5 court, 6 sixth man, 7-10 bench. Captain 1 (Wed, projection 20); the plan's Thursday captain is 6 (projection 18).
