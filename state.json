@@ -22,7 +22,7 @@
   307
  ],
  "starOnly": false,
- "coachPin": null,
+ "coachPin": "OLY",
  "budget": 111.7,
  "maxT": 4,
  "lam": 0,
@@ -63,5 +63,5 @@
   "t": "BJK"
  },
  "maxTAuto": "18:false",
- "savedAt": "2026-12-17T09:12:05.709Z"
+ "savedAt": "2026-12-17T09:12:13.191Z"
 }
