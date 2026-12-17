@@ -23,7 +23,8 @@ test("fewer than three players, or no spread in the matchups: no fit", () => {
 // Round 7: PAO hosts KBA. KBA lets guards score +30, PAO lets forwards score −20.
 const W = "2026-10-21";
 const log = f => [1, 2, 3].map(i => ({ d: `2026-10-0${i}`, fpt: f, min: 25, opp: "X", ha: "H", res: "" }));
-const pl = (id, team, pos, f) => ({ id, name: `P${id} N${id}`, team, pos, price: 10, xpts: 0, fpt: f, log: log(f) });
+// price 25: no projection here is above 0.8 × price, so the cut for projections far above the price (docs/adr/0006) leaves them as they are
+const pl = (id, team, pos, f) => ({ id, name: `P${id} N${id}`, team, pos, price: 25, xpts: 0, fpt: f, log: log(f) });
 const snap = (actual) => ({
   round: 7, deadline: W, fixtures: [[W, "PAO", "KBA"]], teamNext: {}, coaches: [], tradeWindow: null,
   defence: { KBA: { vs_g: 30, vs_f: 0, vs_c: 0 }, PAO: { vs_g: 0, vs_f: -20, vs_c: null } },

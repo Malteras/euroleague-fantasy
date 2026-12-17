@@ -21,7 +21,20 @@ test("projection is half FantaSheet xPTS, half form, plus the win adjustment", (
   const own = Math.round((0.6 * l3 + 0.4 * p.fpt) * 10) / 10;
   assert.equal(p.own, own);
   assert.equal(p.src, "FantaSheet");
-  assert.equal(p.x, Math.round((Math.round((0.5 * p.xpts + 0.5 * own) * 10) / 10 + p.wa) * 10) / 10);
+  assert.equal(p.raw, Math.round((Math.round((0.5 * p.xpts + 0.5 * own) * 10) / 10 + p.wa) * 10) / 10);
+  assert.equal(p.x, cutX(p.raw, p.price));
+});
+
+// the part of a projection above 0.8 × price counts 35% less (docs/adr/0006)
+const cutX = (raw, price) => Math.round((raw - 0.35 * Math.max(0, raw - 0.8 * price)) * 10) / 10;
+test("a projection far above his price is cut: the part above 0.8 × price counts 35% less", () => {
+  const base = { id: 1, name: "A B", team: D.fixtures[0][1], pos: "G", fpt: 20, log: [] };
+  const at = price => project({ ...D, players: [{ ...base, price }] }).players[0];
+  const cheap = at(5), dear = at(25);
+  assert.equal(cheap.x, cutX(cheap.raw, 5));
+  assert.ok(cheap.x < cheap.raw, "a 5-credit player projected about 20 is cut");
+  assert.equal(dear.x, dear.raw, "a projection under 0.8 × price is left as it is");
+  assert.equal(cheap.exp, (cheap.x - 1.1 * 5) / 25, "the expected credit change follows the cut projection");
 });
 
 test("an Out player projects 0", () => {
@@ -39,8 +52,8 @@ test("a Doubtful or Day to day player counts only his chance to play", () => {
   assert.equal(d.play, 0.3);
   assert.equal(t.play, 0.75);
   const f0 = full(d.id), f1 = full(t.id);
-  assert.ok(Math.abs((d.x - d.wa) - 0.3 * (f0.x - f0.wa)) <= 0.11, `${d.x} vs ${f0.x}`);
-  assert.ok(Math.abs((t.x - t.wa) - 0.75 * (f1.x - f1.wa)) <= 0.11, `${t.x} vs ${f1.x}`);
+  assert.ok(Math.abs((d.raw - d.wa) - 0.3 * (f0.raw - f0.wa)) <= 0.11, `${d.x} vs ${f0.x}`);
+  assert.ok(Math.abs((t.raw - t.wa) - 0.75 * (f1.raw - f1.wa)) <= 0.11, `${t.x} vs ${f1.x}`);
 });
 
 test("every club playing this round has an opponent and a turn; matchup comes from the data's defence table", () => {
@@ -90,7 +103,7 @@ test("on: he projects 70% of his PIR over his last two domestic games of 10+ min
   const p = sg(signing(), { dom: true });
   assert.equal(p.src, "domestic");
   assert.equal(p.own, 12.6); // 0.7 × (22 + 14) / 2
-  assert.equal(p.x, Math.round((p.own + p.wa) * 10) / 10);
+  assert.equal(p.raw, Math.round((p.own + p.wa) * 10) / 10);
 });
 
 test("on: a player with a EuroLeague game, a FantaSheet xPTS or an Out status keeps the usual projection", () => {

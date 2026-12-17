@@ -54,7 +54,8 @@ test("Round 9: the live walk over his team says Madar's 17, not Feliz's 6.6, and
 // a small round: G1 plays Wednesday (projection 20, the plan's first captain), G2 Wednesday (12), F6 Thursday (18)
 const W1 = "2026-10-21", T1 = "2026-10-22";
 const log = f => [1, 2, 3].map(i => ({ d: `2026-10-0${i}`, fpt: f, min: 25, opp: "X", ha: "H", res: "" }));
-const pl = (id, team, pos, f) => ({ id, name: `P${id} Name${id}`, team, pos, price: 10, xpts: 0, fpt: f, log: log(f) });
+// price 25: no projection here is above 0.8 × price, so the cut for projections far above the price (docs/adr/0006) leaves them as they are
+const pl = (id, team, pos, f) => ({ id, name: `P${id} Name${id}`, team, pos, price: 25, xpts: 0, fpt: f, log: log(f) });
 const mini = () => ({
   round: 7, deadline: W1, fixtures: [[W1, "PAO", "KBA"], [T1, "OLY", "ZAL"]], defence: {}, teamNext: {}, coaches: [],
   players: [pl(1, "PAO", "G", 20), pl(2, "KBA", "G", 12), pl(3, "OLY", "F", 8), pl(4, "ZAL", "F", 6), pl(5, "PAO", "C", 10),

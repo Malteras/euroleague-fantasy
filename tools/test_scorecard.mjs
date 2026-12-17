@@ -23,15 +23,16 @@ const next = (opp, ha) => [{ d: "2026-10-21", el: true, oc: opp, opp, ha }, { d:
 // out: Out and did not play, so he is not scored (an Out player who did not play is left out, as before #130)
 // gp: EuroLeague games played before the round; a club's games so far are the most any of its players has (#130)
 // noXpts: no FantaSheet xPTS, so every version uses his form, 8
+// prices: no projection here is above 0.8 × price, so the cut above his price (docs/adr/0006) leaves them as they are
 const round7 = () => ({
   round: 7, fixtures: [["2026-10-21", "PAO", "KBA"]],
   defence: { KBA: { vs_g: 20, vs_f: 0, vs_c: -10 }, PAO: { vs_g: 0, vs_f: 10, vs_c: 0 } },
   teamNext: { PAO: next("KBA", "H"), KBA: next("PAO", "A") },
   players: [
-    { id: 1, name: "Star", team: "PAO", pos: "G", price: 16, xpts: 20, fpt: 22, gp: 3, log: log(24, 18, 21) },
-    { id: 2, name: "Bench", team: "KBA", pos: "F", price: 5, xpts: 6, fpt: 5, gp: 4, log: log(4, 6, 8) },
+    { id: 1, name: "Star", team: "PAO", pos: "G", price: 27, xpts: 20, fpt: 22, gp: 3, log: log(24, 18, 21) },
+    { id: 2, name: "Bench", team: "KBA", pos: "F", price: 7.5, xpts: 6, fpt: 5, gp: 4, log: log(4, 6, 8) },
     { id: 3, name: "Out", team: "PAO", pos: "C", price: 10, xpts: 9, fpt: 10, gp: 3, status: "Out", log: log(10, 10, 10) },
-    { id: 4, name: "NoXpts", team: "KBA", pos: "C", price: 9, xpts: 0, fpt: 8, gp: 1, log: log(8) },
+    { id: 4, name: "NoXpts", team: "KBA", pos: "C", price: 10, xpts: 0, fpt: 8, gp: 1, log: log(8) },
   ],
   coaches: [{ team: "PAO", price: 10 }, { team: "KBA", price: 5 }],
   actual: { players: { 1: { fpt: 30, min: 30 }, 2: { fpt: 2, min: 10 }, 3: null, 4: { fpt: 10, min: 20 } }, coaches: { PAO: 10, KBA: -5 } },
@@ -255,7 +256,7 @@ test("pace: with no pace for the round the row is the matchup at trust 0.5", () 
 // being scored. 30 cheap players like Bench (5 cr, projected 5.8) score 8.8 in round 7, so round 8 adds 3.0 to them.
 const cheap = (r, fpt) => {
   for (let i = 0; i < 30; i++) {
-    r.players.push({ id: 100 + i, name: `Cheap ${i}`, team: "KBA", pos: "F", price: 5, xpts: 6, fpt: 5, log: log(4, 6, 8) });
+    r.players.push({ id: 100 + i, name: `Cheap ${i}`, team: "KBA", pos: "F", price: 7.5, xpts: 6, fpt: 5, log: log(4, 6, 8) });
     r.actual.players[100 + i] = fpt == null ? null : { fpt, min: 15 };
   }
   r.players.find(p => p.id === 2).status = "Out"; r.actual.players[2] = null; // Bench is Out, so the band is only the 30
@@ -314,4 +315,13 @@ test("every version has a tooltip of its own", () => {
   assert.ok(keys.length >= 10);
   for (const k of keys) assert.match(tips, new RegExp(`\\b${k}:\\[`), k);
   assert.match(html, /<span class="sc-v">\$\{esc\(r\.label\)\}\$\{scTip\(r\)\}/);
+});
+
+// The cut above his price (docs/adr/0006): "Without the cut above his price" keeps the projection as it was before it
+test("without the cut above his price: the same projection before the part above 0.8 × price is cut", () => {
+  const r = round7();
+  r.players[1].price = 5; // bench: projection 5.8, 0.8 × 5 = 4, so 0.35 × 1.8 = 0.6 comes off
+  const S = scoreRounds([r]);
+  near(row(S, "raw").last.all.bias, ((20.7 - 30) + (5.8 - 2) + (8 - 10)) / 3);
+  near(row(S, "today").last.all.bias, ((20.7 - 30) + (5.2 - 2) + (8 - 10)) / 3);
 });

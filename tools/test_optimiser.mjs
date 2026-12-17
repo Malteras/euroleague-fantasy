@@ -180,7 +180,8 @@ test("Chase rank on: a star trade goes to the far less owned guard within DIFF_P
 
 test("Chase rank never takes an Out player, one more than DIFF_PTS worse, or a dearer one", () => {
   const m = load();
-  const d = chaseRound([[15, "OLY", 14, 6, { status: "Out" }], [16, "OLY", 3, 5], [17, "OLY", 14, 7]], { 11: 40, 15: 1, 16: 1, 17: 1 });
+  const d = chaseRound([[15, "OLY", 14, 6, { status: "Out" }], [16, "OLY", 3, 5], [17, "OLY", 13.5, 7]], { 11: 40, 15: 1, 16: 1, 17: 1 });
+  // 17: form 13.5 at 7 cr projects just under 11 (form 14 at 6 cr) once the part above 0.8 × price is cut: as good, but dearer
   const off = run(m, d, false), on = run(m, d, true);
   assert.ok(x(m, 11) - x(m, 16) > m.DIFF_PTS);
   assert.ok(has(off, 11));
