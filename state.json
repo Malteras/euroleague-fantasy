@@ -44,7 +44,24 @@
   1
  ],
  "coachView": "five",
- "team": null,
+ "team": {
+  "slots": [
+   234,
+   17,
+   23,
+   138,
+   118,
+   3,
+   194,
+   361,
+   688,
+   202
+  ],
+  "coach": "VIR",
+  "bank": 2.5,
+  "cap": null,
+  "base": "2026-12-15"
+ },
  "budgetTouched": false,
  "calOpen": true,
  "rf": "el",
@@ -63,5 +80,5 @@
   "t": "BJK"
  },
  "maxTAuto": "18:false",
- "savedAt": "2026-12-17T09:12:53.599Z"
+ "savedAt": "2026-12-17T09:12:56.180Z"
 }
