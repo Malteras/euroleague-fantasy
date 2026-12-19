@@ -1211,14 +1211,13 @@ function nextRound(data,dayKeys){
 // knock that usually still lets him play. Any other status (Return, none) counts as fit.
 const PLAY_CHANCE={Out:0,Doubtful:.3,"Day to day":.75};
 // A Doubtful or Day to day flag that is only FantaSheet's (he is not on the report's injury list) on a player who played his
-// club's last EuroLeague game is mostly an old flag: over Rounds 7 to 17, 36 of 40 such players played the round (90%), and
-// the ones who had not played the last game played 35% (Doubtful) and 60% (Day to day) of the time. Maledon was "Doubtful"
-// for three rounds while scoring 20, 39 and 25. Such a player counts PLAY_STALE of his projection.
-const PLAY_STALE=.85;
+// club's last EuroLeague game is an old flag: he is fit. Over Rounds 7 to 17, 36 of 40 such players played the round, and
+// Maledon was "Doubtful" for three rounds while scoring 20, 39 and 25. project() drops the flag (it stays in oldFlag), so
+// he projects in full and nothing on the site calls him Doubtful.
 // An injury status as the site shows it (#59): "Day to day" is DTD, with the site's tooltip saying what it means. The data
 // keeps "Day to day" (elbuild.py writes it, PLAY_CHANCE is keyed on it). cls: the classes of the box around it, if any.
 const stTxt=s=>s==="Day to day"?"DTD":s;
-const dtdWhat=()=>`Day to day: he may play; decided close to the game. The site counts ${Math.round(PLAY_CHANCE["Day to day"]*100)}% of his projection, or ${Math.round(PLAY_STALE*100)}% when he played his club's last game and is not on the injury list.`;
+const dtdWhat=()=>`Day to day: he may play; decided close to the game. The site counts ${Math.round(PLAY_CHANCE["Day to day"]*100)}% of his projection.`;
 const stHtml=(s,cls="")=>s==="Day to day"?`<span class="${cls?cls+" ":""}dtd has-tip" tabindex="0">DTD${tipPick("Injury news","DTD",dtdWhat())}</span>`
   :cls?`<span class="${cls}">${esc(s)}</span>`:esc(s);
 // "Leave out injured" (day-to-day players too): nobody listed Out, Doubtful or Day to day is brought in by the proposal or
@@ -1244,13 +1243,16 @@ function project(data,opt={}){
   const dayKeys=[...new Set(data.fixtures.map(f=>f[0]))].sort();
   const TM=teamModel(data),nextOf=nextRound(data,dayKeys);
   const TW=data.tradeWindow,look=!(TW&&TW.round===data.round&&TW.nextUnlimited===true);
-  // each club's last EuroLeague game on record, and who is on the report's injury list (an old flag, PLAY_STALE)
+  // each club's last EuroLeague game on record, and who is on the report's injury list (an old flag)
   // A player's status is his entry in the report's injury list (name + club), else his FantaSheet flag: the list is the
   // newer news, and until 19 Dec 2026 it was only shown, so a player it had Out with no FantaSheet flag projected as fit.
   const lastOf={},listed={};(data.injuries||[]).forEach(i=>{if(i.status)listed[i.name+"|"+i.team]=i.status;});
   data.players.forEach(p=>{const g=(p.log||[])[0];if(g&&g.d>(lastOf[p.team]||""))lastOf[p.team]=g.d;});
   const players=data.players.map(p0=>{
-    const inj=listed[p0.name+"|"+p0.team],p=inj&&inj!==p0.status?{...p0,status:inj}:p0;
+    const inj=listed[p0.name+"|"+p0.team],g0=(p0.log||[])[0];
+    // an old flag: FantaSheet's Doubtful or Day to day, not on the injury list, and he played his club's last game
+    const old=!inj&&(p0.status==="Doubtful"||p0.status==="Day to day")&&!!g0&&g0.d===lastOf[p0.team]&&g0.min>0;
+    const {status:st0,...bare}=p0,p=old?{...bare,oldFlag:st0}:inj&&inj!==st0?{...p0,status:inj}:p0;
     const l=(p.log||[]).map(g=>g.fpt);
     const l3=l.length?l.slice(0,3).reduce((a,b)=>a+b,0)/Math.min(3,l.length):(p.fpt??0);
     let own=r1(.6*l3+.4*(p.fpt??l3));
@@ -1259,8 +1261,7 @@ function project(data,opt={}){
     const src=p.xpts!=null&&p.xpts>0?"FantaSheet":dg.length?"domestic":"form";
     if(dg.length)own=r1(DOM_K*dg.reduce((a,g)=>a+g.pir,0)/dg.length);
     // chance he plays, from his injury status: a Doubtful or Day to day player only counts that share of his projection
-    const g0=(p.log||[])[0],stale=!out&&p.status in PLAY_CHANCE&&!inj&&!!g0&&g0.d===lastOf[p.team]&&g0.min>0;
-    const play=stale?PLAY_STALE:PLAY_CHANCE[p.status]??1;
+    const play=PLAY_CHANCE[p.status]??1;
     const base=out?0:r1(play*(src==="FantaSheet"?r1(.5*p.xpts+.5*own):own));
     // this game's win chance against his club's win rate so far; wa2 is the same for next round's game (look-ahead)
     const wa=TM.winAdj(p.team,oppOf[p.team],base),wa2=TM.winAdj(p.team,nextOf[p.team],base),raw=r1(base+wa),x=bargain(raw,p.price);
@@ -3407,7 +3408,7 @@ const SC_TIP={
   xpts:["FantaSheet's expected points (xPTS) for this game, and nothing else. It shows whether FantaSheet alone does better than mixing in his form.","No proposal uses it."],
   form:["His own recent EuroLeague scores and nothing from FantaSheet: 60% his last 3 games, 40% his season average.","No proposal uses it."],
   raw:["Today's projection before its last step: nothing is taken off a projection far above his price. It shows whether that cut makes the projection miss less.","No proposal uses it. It was the live projection until 17 Dec 2026."],
-  today:["Half FantaSheet xPTS, half his form, then moved a little by how likely his club is to win this game. A Doubtful player counts 30% of it, a Day to day player 75%; 85% for either when the flag is only FantaSheet's and he played his club's last game. Last, the part of it above 0.8 × his price counts 35% less: a projection far above the price is mostly a good run, and such players scored 69% to 86% of it in Rounds 7 to 17.","Proposal 1 uses it."],
+  today:["Half FantaSheet xPTS, half his form, then moved a little by how likely his club is to win this game. A Doubtful player counts 30% of it, a Day to day player 75%; a FantaSheet flag on a player who played his club's last game is dropped. Last, the part of it above 0.8 × his price counts 35% less: a projection far above the price is mostly a good run, and such players scored 69% to 86% of it in Rounds 7 to 17.","Proposal 1 uses it."],
   m25:[SC_MT("a quarter"),"No proposal uses it."],
   m50:[SC_MT("half"),"Proposal 2 uses it."],
   m75:[SC_MT("three quarters"),"No proposal uses it."],
