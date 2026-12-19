@@ -46,9 +46,9 @@ test("an Out player projects 0", () => {
 test("a Doubtful or Day to day player counts only his chance to play", () => {
   const players = D.players.filter(p => p.log && p.log.length && !p.status).slice(0, 2);
   // both on the injury list: news newer than their last game, so the status counts in full
-  const data = { ...D, injuries: players.map(q => ({ name: q.name, team: q.team })), players: [{ ...players[0], status: "Doubtful" }, { ...players[1], status: "Day to day" }, ...players] };
+  const data = { ...D, injuries: players.map((q, i) => ({ name: q.name, team: q.team, status: i ? "Day to day" : "Doubtful" })), players: [{ ...players[0], status: "Doubtful" }, { ...players[1], status: "Day to day" }, ...players] };
   const R = project(data);
-  const full = id => R.players.filter(p => p.id === id).find(p => !p.status);
+  const fit = project({ ...D, players }).players, full = id => fit.find(p => p.id === id);
   const [d, t] = R.players;
   assert.equal(d.play, 0.3);
   assert.equal(t.play, 0.75);
@@ -134,4 +134,16 @@ test("a Doubtful or Day to day player who played his club's last game and is not
   // no game on record, and an Out player, stay as they were
   assert.equal(run([pl(1, { status: "Doubtful", log: [] })])[0].play, 0.3);
   assert.equal(run([pl(1, { status: "Out" })])[0].x, 0);
+});
+
+// The report's injury list is the newer news: it sets the status, whatever FantaSheet's flag says
+test("a player on the report's injury list takes its status: Out projects 0 with no FantaSheet flag", () => {
+  const team = D.fixtures[0][1];
+  const pl = { id: 1, name: "A B", team, pos: "G", price: 30, xpts: 0, fpt: 20, log: [{ d: "2026-12-17", fpt: 20, min: 25, opp: "X", ha: "H", res: "" }] };
+  const run = (p, injuries) => project({ ...D, players: [p], injuries }).players[0];
+  const out = run(pl, [{ name: "A B", team, status: "Out" }]);
+  assert.equal(out.status, "Out"); assert.equal(out.x, 0);
+  // the list's Doubtful over FantaSheet's Out, and a namesake at another club is not him
+  assert.equal(run({ ...pl, status: "Out" }, [{ name: "A B", team, status: "Doubtful" }]).play, 0.3);
+  assert.equal(run(pl, [{ name: "A B", team: "ZZZ", status: "Out" }]).status, undefined);
 });
