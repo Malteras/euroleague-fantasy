@@ -23,8 +23,8 @@
  ],
  "starOnly": false,
  "coachPin": "OLY",
- "budget": 111.7,
- "maxT": 4,
+ "budget": 118.7,
+ "maxT": 99,
  "lam": 20,
  "noInj": true,
  "chase": true,
@@ -33,6 +33,10 @@
  "pos": "ALL",
  "day": "ALL",
  "sort": "price",
+ "vwin": 0,
+ "maxPr": null,
+ "maxOwn": null,
+ "fit": false,
  "only": false,
  "tag": "Consider for next round",
  "dtab": "overview",
@@ -62,6 +66,6 @@
   "k": "2026-10-28|BJK|OLY|",
   "t": "BJK"
  },
- "maxTAuto": "18:false",
- "savedAt": "2026-12-17T09:16:50.123Z"
+ "maxTAuto": "19:true",
+ "savedAt": "2026-12-19T03:14:21.443Z"
 }
