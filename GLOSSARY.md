@@ -108,6 +108,15 @@ average team (soft, shown as plus); if his domestic games are known, they are go
 Agreed with Ognjen, 28 Oct 2026 (#64); the numbers are constants in index.html (`GEM_PRICE`, `GEM_MIN`, `GEM_MU`).
 _Avoid_: differential (a different idea: few owners), sleeper, punt
 
+**Setup**:
+What is known about a player's game before it and moves his projection: how much his opponent allows his position, how far
+his club is expected to win, and (under 12 cr) how far his last three games are above or below his season
+(docs/adr/0007). The tags that name a setup: **Good setup** (7 to 12 cr, 22+ minutes in his last three, at home, his position
+allowed 10%+ more), **Poor setup** (7 to 12 cr, under 20 minutes, away, his position allowed 10%+ less), **Hot run** (7 to
+12 cr, last three 4+ points above his season: it cools), **Big favourite** (his club expected to win by 8+, he plays 12+ minutes), **Cheap with
+minutes** (under 7 cr, 18+ minutes in his last three). Never on a player who has played this round.
+_Avoid_: context, situation, spot
+
 **Include hidden gems**:
 A planner setting, off by default: before the deadline, each incoming player is swapped for the best hidden gem that could
 take his place. A tie-break only, so a pick never gives up more than 4 projected points; with Chase rank also on, a gem it

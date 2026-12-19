@@ -1235,6 +1235,14 @@ const domGames=p=>(p.dom||[]).filter(g=>!g.dnp&&g.pir!=null&&g.min>=DOM_MIN).sli
 // numbers 8 times of 11 and a lower error in 10 (docs/adr/0006).
 const BARGAIN_K=.35,BARGAIN_R=.8;
 const bargain=(x,price)=>r1(x-BARGAIN_K*Math.max(0,x-BARGAIN_R*(price||0)));
+// The setup of this game (docs/adr/0007): three things known before the tip-off that the rest of the projection misses.
+// Over Rounds 7 to 18 (3,369 player-rounds, his score against the projection without them):
+// SETUP_MU: the opponent allows his position mu % more PIR than an average team; he scored about 0.3 × mu % more.
+// SETUP_MG: his club is expected to win by mg points (teamModel); he scored about 0.7 % more a point.
+// SETUP_HOT: his last three games are hot points above his season; about 0.15 of each point did not come again
+// (and came back when they were below it). Only under SETUP_HOT_CR credits: players of 12 cr or more kept their run.
+const SETUP_MU=.3,SETUP_MG=.7,SETUP_HOT=.15,SETUP_HOT_CR=12;
+const setupAdj=(x,mu,mg,hot)=>x?(SETUP_MU*x*(mu||0)+SETUP_MG*x*(mg||0))/100-SETUP_HOT*(hot||0):0;
 // The projections for one round's data: the live data.json, or a history/round-N.json snapshot. Touches no globals.
 // opt.dom: count new signings' domestic games (the live page only, when the setting is on).
 function project(data,opt={}){
@@ -1264,12 +1272,17 @@ function project(data,opt={}){
     const play=PLAY_CHANCE[p.status]??1;
     const base=out?0:r1(play*(src==="FantaSheet"?r1(.5*p.xpts+.5*own):own));
     // this game's win chance against his club's win rate so far; wa2 is the same for next round's game (look-ahead)
-    const wa=TM.winAdj(p.team,oppOf[p.team],base),wa2=TM.winAdj(p.team,nextOf[p.team],base),raw=r1(base+wa),x=bargain(raw,p.price);
+    const wa=TM.winAdj(p.team,oppOf[p.team],base),wa2=TM.winAdj(p.team,nextOf[p.team],base);
+    // the setup: this game's (su) and next round's (su2, for the look-ahead); hot is 0 until he has a season average
+    const o=oppOf[p.team],o2=nextOf[p.team],mu=matchup(p,o,data.defence),run=l.length&&p.fpt!=null?r1(l3-p.fpt):0,hot=p.price<SETUP_HOT_CR?play*run:0;
+    const su=o?setupAdj(base,mu,TM.margin(p.team,o),hot):0,su2=o2?setupAdj(base,matchup(p,o2,data.defence),TM.margin(p.team,o2),hot):0;
+    // x0: the projection without the setup, kept so the scorecard can judge it
+    const raw=r1(base+wa+su),x=bargain(raw,p.price),x0=bargain(r1(base+wa),p.price);
     const be=r1(1.1*p.price);
     const exp=(x-1.1*p.price)/25;
     const t=turnOf[p.team];
-    return {...p,log:p.log||[],dom:p.dom||[],l3:r1(l3),x,raw,own,out,play,src,be,exp,day:t,opp:oppOf[p.team],opp2:nextOf[p.team],
-      mu:matchup(p,oppOf[p.team],data.defence),nx:0,val:(p.fpt||0)/p.price,wa,wa2};
+    return {...p,log:p.log||[],dom:p.dom||[],l3:r1(l3),x,x0,raw,own,out,play,src,be,exp,day:t,opp:o,opp2:o2,
+      mu,run,mg:o?r1(TM.margin(p.team,o)):null,nx:0,val:(p.fpt||0)/p.price,wa,wa2,su,su2};
   });
   const coaches=data.coaches.map(c=>{
     const o=oppOf[c.team],pr=TM.winP(c.team,o),x=TM.coachPts(c.team,o);
@@ -1279,6 +1292,22 @@ function project(data,opt={}){
   });
   return {players,coaches,dayKeys,turnOf,oppOf,nextOf,look,TM};
 }
+// The setups the site names (docs/adr/0007), from player-games of Rounds 5 to 18. p: a projected player. Nothing for a
+// player who is out or has no game. m3: his minutes over his last three EuroLeague games, when he has three.
+// good / poor: the two combinations measured on players of 7 to 12 cr. run: the hot run that cools (same players).
+// fav: his club is expected to win by SU_FAV points or more and he plays SU_FAV_MIN+ minutes. mins: a player under 7 cr who plays 18+ minutes.
+const SU_LO=7,SU_HI=12,SU_RUN=4,SU_FAV=8,SU_FAV_MIN=12,SU_MINS=18;
+function setupOf(p){
+  if(p.out||!p.opp)return {};
+  const m=(p.log||[]).slice(0,3).map(g=>g.min).filter(v=>v!=null),m3=m.length===3?r1((m[0]+m[1]+m[2])/3):null;
+  const mid=p.price>=SU_LO&&p.price<SU_HI,home=p.opp.ha==="H";
+  return {m3,
+    good:mid&&m3!=null&&m3>=22&&home&&p.mu!=null&&p.mu>=10,
+    poor:mid&&m3!=null&&m3<20&&!home&&p.mu!=null&&p.mu<=-10,
+    run:mid&&p.run>=SU_RUN,
+    fav:p.mg!=null&&p.mg>=SU_FAV&&m3!=null&&m3>=SU_FAV_MIN,
+    mins:p.price<SU_LO&&m3!=null&&m3>=SU_MINS};
+}
 // project:end
 
 // scorecard:begin
@@ -1286,7 +1315,7 @@ function project(data,opt={}){
 // actuals are in. Measuring only: the live weights stay as they are. Every player whose club played is scored, and one who
 // did not play counts as a 0 score: he scores 0 in your team (#130). An Out player is scored only if he played, then as a
 // 0 projection in every version; a player without an xPTS uses his form in every version.
-const SC_VERSIONS=[["xpts","FantaSheet xPTS alone"],["form","Form alone"],["raw","Without the cut above his price"],["today","Today's projection"],
+const SC_VERSIONS=[["xpts","FantaSheet xPTS alone"],["form","Form alone"],["raw","Without the cut above his price"],["nosetup","Without this game's setup"],["today","Today's projection"],
   ["m25","+ matchup, trust 0.25"],["m50","+ matchup, trust 0.5"],["m75","+ matchup, trust 0.75"],["pace","+ matchup + pace"],
   ["band","+ price-band fix"],["play","× chance to play"],["look","Look-ahead"]];
 // Pace (#28): his usual game is about (his club's pace + the league's) ÷ 2 possessions a side, this one (his club's + the
@@ -1326,10 +1355,10 @@ function scoreRounds(snaps,paceHist={}){
     for(const p of R.players){
       const y=scored(s,p,!!R.oppOf[p.team]);
       if(y!=null){
-        const m=t=>p.mu==null||p.out?p.x:r1(p.x+r1(t*p.x*p.mu/100));
+        const m=t=>p.mu==null||p.out?p.x:r1(p.x+r1((t-SETUP_MU)*p.x*p.mu/100));
         add("xpts",N,won(p,p.xpts>0?p.xpts:p.own),y,p.price);
         add("form",N,won(p,p.own),y,p.price);
-        add("raw",N,p.raw,y,p.price);
+        add("raw",N,p.raw,y,p.price);add("nosetup",N,p.x0,y,p.price);
         add("today",N,p.x,y,p.price,p.out);
         add("m25",N,m(.25),y,p.price);add("m50",N,m(.5),y,p.price);add("m75",N,m(.75),y,p.price);
         const xm=m(MT);add("pace",N,p.out?xm:r1(xm+paceAdj(xm,pc(p.team),pc((R.oppOf[p.team]||{}).opp),pAvg)),y,p.price);
@@ -1337,7 +1366,7 @@ function scoreRounds(snaps,paceHist={}){
       }
       // the look-ahead: his next-round projection (as nProj) against what he scored next round
       const y2=nx?scored(nx,p,nxIn.has(p.team)):null;
-      if(y2!=null&&p.opp2){const x=bargain(p.raw-p.wa+p.wa2,p.price),mm=matchup(p,p.opp2,s.defence);add("look",N+1,p.out?0:r1(x+(mm==null?0:MT*x*mm/100)),y2,p.price);}
+      if(y2!=null&&p.opp2){const x=bargain(p.raw-p.wa-p.su+p.wa2+p.su2,p.price),mm=matchup(p,p.opp2,s.defence);add("look",N+1,p.out?0:r1(x+(mm==null?0:(MT-SETUP_MU)*x*mm/100)),y2,p.price);}
     }
     const ac=done(s)&&s.actual.coaches;
     if(ac)R.coaches.filter(c=>c.opp&&ac[c.team]!=null).forEach(c=>add("coach",N,c.x,ac[c.team],c.price));
@@ -2029,6 +2058,10 @@ function tagsFor(p){
   if(capOpt.has(p.id)&&!p.out&&!pl)T.push(["Captain option","warn"]);
   // FantaSheet's rise chance is for his next game: once he has played this round, that is next round's (#66)
   if(p.rise!=null&&p.rise>=60&&!pl)T.push([`Rise ${Math.round(p.rise)}%`,"good"]);
+  // this game's setup (docs/adr/0007); once he has played, his next game is next round's (rule 7)
+  if(!pl){const su=setupOf(p);
+    if(su.good)T.push(["Good setup","good"]);if(su.poor)T.push(["Poor setup","warn"]);
+    if(su.fav)T.push(["Big favourite","good"]);if(su.mins)T.push(["Cheap with minutes","good"]);if(su.run)T.push(["Hot run","warn"]);}
   const m=matchup(p);if(m!=null&&m>=15)T.push(["Soft matchup","good"]);else if(m!=null&&m<=-15)T.push(["Tough matchup","warn"]);
   if(p.log[0]&&p.log[0].min<12&&p.gp>0&&!p.out)T.push(["Minutes risk","warn"]);
   return T;
@@ -2058,7 +2091,13 @@ function tagTip(p,t){
   if(t==="Hidden gem"){const g=gemOf(p,mu,shown(p).played);return g&&gemTip(p,g,opp);}
   if(t==="Status changed"){const a=alertOf(p),dtd=[a.from,a.to].includes("Day to day");
     return ["Injury news",`${stTxt(a.from)} → ${stTxt(a.to)} since the last daily report.${dtd?" "+dtdWhat():""}`,[a.src,fmtDate(a.d)]];}
+  const su=setupOf(p),m3=su.m3!=null?`${su.m3} min in his last three`:null,vs=mu!=null?`${opp} ${mu>=0?"+":"−"}${Math.abs(mu)}% vs ${pos}`:null;
   return ({
+    "Good setup":["This game","He plays 22+ minutes, at home, against a defence that lets his position score 10%+ more than an average team. Players of 7 to 12 cr in this setup averaged 11.3 points against 9.0 for the rest, and scored 20+ in one game of seven (106 games, Rounds 5 to 18).",[m3,"at home",vs]],
+    "Poor setup":["This game","He plays under 20 minutes, away, against a defence that lets his position score 10%+ less than an average team. Players of 7 to 12 cr in this setup averaged 7.7 points and scored 20+ in one game of twenty (166 games, Rounds 5 to 18).",[m3,"away",vs]],
+    "Hot run":["Form",`His last three games are ${SU_RUN}+ points above his season average. For players of 7 to 12 cr such a run cooled: they scored 1.6 points under the old projection (242 players, Rounds 7 to 18). The projection now takes that off.`,[`last three ${p.l3}`,`season ${p.fpt}`]],
+    "Big favourite":["This game",`His club is expected to win by ${SU_FAV} points or more. Such clubs won by 20+ in 5 games of 26, and in a 20+ win players under 7 cr scored 15+ twice as often as usual. Players of 12 cr or more at such a club scored 3 points above the old projection (60 players, Rounds 7 to 18).`,[`expected margin ${p.mg>0?"+":""}${p.mg}`,m3]],
+    "Cheap with minutes":["Form",`Costs under ${SU_LO} cr and played ${SU_MINS}+ minutes a game in his last three. For a cheap player the minutes decide, not the opponent: these scored 15+ in one game of ten, against one of sixteen for all players under ${SU_LO} cr.`,[m3,`${p.price.toFixed(1)} cr`]],
     "Out":["Injury news","Listed out for this round's game.",null],
     "Consider dropping":["In your squad","He is out, his price is expected to fall by 0.25 cr or more, or his last two games averaged over 4 points under break-even while his price is falling.",ex],
     "Keep: gaining":["In your squad","His price is expected to go up by 0.15 cr or more after this round.",ex],
@@ -2180,11 +2219,13 @@ const capPlan=ids=>capPath(ids.map(i=>byId[i]),dayKeys);
 // Matchup bonus = his projection × how much more (or less) PIR the opponent allows to his position than an average team × MT.
 // A share of his own projection, so a player who barely plays gains next to nothing from an easy defence.
 const MT=0.5; // trust in the defence numbers: about half, they come from only a few games
-const mBonus=(p,x=p.x)=>{const m=matchup(p);return m==null||p.out?0:r1(MT*x*m/100);};
+// Every projection already holds SETUP_MU of the matchup (the setup, docs/adr/0007), so Proposal 2 adds the rest, MTX.
+const MTX=MT-SETUP_MU;
+const mBonus=(p,x=p.x)=>{const m=matchup(p);return m==null||p.out?0:r1(MTX*x*m/100);};
 // next round's part of the look-ahead: half its matchup bonus. Out this round counts as out next round too.
 // next round's projection: his normal projection with next round's matchup bonus. Out this round counts as out next round too,
 // and no next game found means nothing to count.
-const nProj=p=>{if(p.out||!p.opp2)return 0;const x=p.raw==null?(p.xq??p.x)-(p.wa||0)+(p.wa2||0):bargain(p.raw-(p.wa||0)+(p.wa2||0),p.price),m=matchup(p,p.opp2);return r1(x+(m==null?0:MT*x*m/100));};
+const nProj=p=>{if(p.out||!p.opp2)return 0;const x=p.raw==null?(p.xq??p.x)-(p.wa||0)+(p.wa2||0):bargain(p.raw-(p.wa||0)-(p.su||0)+(p.wa2||0)+(p.su2||0),p.price),m=matchup(p,p.opp2);return r1(x+(m==null?0:MTX*x*m/100));};
 let curMode="q"; // which proposal's projections P.x holds right now; part of the optimiser cache key
 function withMode(mode,fn){
   const prev=curMode;curMode=mode==="m"?"m":"q";
@@ -2607,7 +2648,7 @@ function modeBar(){
   const q=m?alt:cur,mm=m?cur:alt;
   const btn=(v,n,t,sub,R)=>`<button type="button" class="pm${(v==="m")===m?" on":""}" data-pmode="${v}" aria-pressed="${(v==="m")===m}"><span class="pm-n">Proposal ${n}</span><b>${t}</b><small>${sub}</small>${R?`<span class="pm-k">${sum(R)}</span>`:""}</button>`;
   return `<div class="pmodes" role="group" aria-label="Proposal type">${btn("q",1,"Quality","Best players by projection and price growth",q)}${btn("m",2,"Matchups","Attacks this round's weak defences by position",mm)}</div>
-  <p class="note pm-note">${m?`Proposal 2 adds a matchup bonus to each projection: if his opponent lets his position score 20% more than an average team (see the Teams tab), his projection goes up 10%. Half the percentage, because it comes from only a few games.${LOOK_ON?" A trade stays after this round, so it also counts half of his projected points next round. Captain, lineup and price rise use this round only.":""}`:`Proposal 1 uses the normal projection: half FantaSheet's expected score, half his recent form. Matchups are not added on top.${LOOK_ON?" Coaches also count half of next round's game.":""}`}</p>`;
+  <p class="note pm-note">${m?`Proposal 2 adds a matchup bonus to each projection: if his opponent lets his position score 20% more than an average team (see the Teams tab), his projection goes up 10% in all. Half the percentage, because it comes from only a few games; every projection already holds 6 of those 10 (this game's setup), Proposal 2 adds the rest.${LOOK_ON?" A trade stays after this round, so it also counts half of his projected points next round. Captain, lineup and price rise use this round only.":""}`:`Proposal 1 uses the normal projection: half FantaSheet's expected score, half his recent form, moved by this game's setup (his opponent's defence against his position, how far his club is expected to win, a hot or cold last three games). No further matchup bonus is added on top.${LOOK_ON?" Coaches also count half of next round's game.":""}`}</p>`;
 }
 function proposalHead(){
   const tip=D.fixtures.filter(f=>f[0]===D.deadline).map(f=>f[3]).filter(Boolean).sort()[0];
@@ -3403,12 +3444,13 @@ function loadHistory(){
 function redrawScore(){const el=document.getElementById("scCard");if(el){el.outerHTML=scoreCard();bindLinks(document.getElementById("scCard"));}}
 const SC_NOTE={today:"Proposal 1",m50:"Proposal 2",band:"learned from earlier rounds",look:"next round"};
 // what each version is, in plain words, for the i beside its name: [text, who uses it]
-const SC_MT=t=>`Today's projection plus ${t} of the matchup: how much more or less this opponent lets players of his position score than an average defence.`;
+const SC_MT=t=>`Today's projection with ${t} of the matchup in all: how much more or less this opponent lets players of his position score than an average defence. Today's projection holds 0.3 of it.`;
 const SC_TIP={
   xpts:["FantaSheet's expected points (xPTS) for this game, and nothing else. It shows whether FantaSheet alone does better than mixing in his form.","No proposal uses it."],
   form:["His own recent EuroLeague scores and nothing from FantaSheet: 60% his last 3 games, 40% his season average.","No proposal uses it."],
   raw:["Today's projection before its last step: nothing is taken off a projection far above his price. It shows whether that cut makes the projection miss less.","No proposal uses it. It was the live projection until 17 Dec 2026."],
-  today:["Half FantaSheet xPTS, half his form, then moved a little by how likely his club is to win this game. A Doubtful player counts 30% of it, a Day to day player 75%; a FantaSheet flag on a player who played his club's last game is dropped. Last, the part of it above 0.8 × his price counts 35% less: a projection far above the price is mostly a good run, and such players scored 69% to 86% of it in Rounds 7 to 17.","Proposal 1 uses it."],
+  nosetup:["Today's projection without this game's setup: nothing for the opponent's defence against his position, for how far his club is expected to win, or for a hot or cold last three games. It shows whether the setup makes the projection miss less.","No proposal uses it. It was the live projection until 19 Dec 2026."],
+  today:["Half FantaSheet xPTS, half his form, then moved a little by how likely his club is to win this game. A Doubtful player counts 30% of it, a Day to day player 75%; a FantaSheet flag on a player who played his club's last game is dropped. Last, the part of it above 0.8 × his price counts 35% less: a projection far above the price is mostly a good run, and such players scored 69% to 86% of it in Rounds 7 to 17. Before that cut comes this game's setup: +0.3% for each 1% more his opponent lets his position score, +0.7% for each point his club is expected to win by, and, under 12 cr, 0.15 points off for each point his last three games are above his season average (added when they are below).","Proposal 1 uses it."],
   m25:[SC_MT("a quarter"),"No proposal uses it."],
   m50:[SC_MT("half"),"Proposal 2 uses it."],
   m75:[SC_MT("three quarters"),"No proposal uses it."],
