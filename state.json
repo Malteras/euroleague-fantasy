@@ -50,7 +50,7 @@
  "coachView": "five",
  "team": {
   "slots": [
-   234,
+   null,
    17,
    23,
    138,
@@ -84,5 +84,5 @@
   "t": "BJK"
  },
  "maxTAuto": "19:true",
- "savedAt": "2026-12-19T03:20:31.128Z"
+ "savedAt": "2026-12-19T03:20:35.154Z"
 }
