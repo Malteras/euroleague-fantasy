@@ -57,8 +57,10 @@ const MIN_X = 5;
 export function matchupPairs(snap) {
   const A = snap.actual && snap.actual.players;
   if (!A) return [];
-  return project(snap).players.filter(p => A[p.id] && A[p.id].fpt != null && p.x >= MIN_X && p.mu != null)
-    .map(p => [p.mu, (A[p.id].fpt - p.x) / p.x]);
+  // against the projection without this game's setup (x0): today's projection already holds 0.3 of the matchup, and the
+  // line measures all of it
+  return project(snap).players.filter(p => A[p.id] && A[p.id].fpt != null && p.x0 >= MIN_X && p.mu != null)
+    .map(p => [p.mu, (A[p.id].fpt - p.x0) / p.x0]);
 }
 // Pearson r and the least-squares slope of y on x; null with fewer than 3 points or no spread
 export function fitLine(pairs) {

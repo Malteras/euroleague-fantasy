@@ -8,8 +8,11 @@ import { readFileSync } from "node:fs";
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
 const teams = html.slice(html.indexOf("const TEAMS="), html.indexOf("\n", html.indexOf("const TEAMS=")));
+// This file checks the rest of the projection by hand, so this game's setup (docs/adr/0007) is switched off here;
+// tools/test_setup.mjs tests the setup itself.
+const noSetup = s => s.replace(/const SETUP_MU=[^;]+;/, "const SETUP_MU=0,SETUP_MG=0,SETUP_HOT=0,SETUP_HOT_CR=12;");
 const src = [teams, "const r1=v=>Math.round(v*10)/10;",
-  cut("// teamModel:begin", "// teamModel:end"), cut("// project:begin", "// project:end")].join("\n");
+  cut("// teamModel:begin", "// teamModel:end"), noSetup(cut("// project:begin", "// project:end"))].join("\n");
 // no D, P, turnOf … in scope: project() must not need them
 const { project, matchup } = new Function(src + "\nreturn {project,matchup};")();
 const D = JSON.parse(readFileSync(new URL("../data.json", import.meta.url), "utf8"));

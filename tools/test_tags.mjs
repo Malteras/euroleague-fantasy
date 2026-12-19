@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const src = html.slice(html.indexOf("// tagsFor:begin"), html.indexOf("// tagsFor:end"));
-const DEPS = ["orig", "capOpt", "shown", "avg", "domRecent", "alertOf", "buyLow", "matchup", "gemOf", "domGood"];
+const DEPS = ["orig", "capOpt", "shown", "avg", "domRecent", "alertOf", "buyLow", "matchup", "gemOf", "domGood", "setupOf"];
 const make = (deps) => new Function(...DEPS, src + "\nreturn {capOptions,tagsFor};")(...DEPS.map((k) => deps[k]));
 
 // Round 7 after Wednesday: LeDay (Hapoel) played Hapoel–Virtus on Wed 21 Oct; Maledon plays Thursday.
@@ -20,7 +20,7 @@ const played = (p) => p.day === W;
 const deps = (capOpt) => ({
   orig: { players: [] }, capOpt, shown: (p) => ({ played: played(p) }),
   avg: (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : null),
-  domRecent: () => [], alertOf: () => null, buyLow: () => false, matchup: () => null, gemOf: () => null, domGood: () => false,
+  domRecent: () => [], alertOf: () => null, buyLow: () => false, matchup: () => null, gemOf: () => null, domGood: () => false, setupOf: () => ({}),
 });
 const names = (T) => T.map((t) => t[0]);
 
@@ -41,4 +41,14 @@ test("a player who has not played keeps them", () => {
   assert.deepEqual(names(tagsFor(maledon)).filter((n) => /Captain|Must|Consider|Rise/.test(n)), ["Must have", "Captain option", "Rise 70%"]);
   const fringe = { ...maledon, id: 6, x: 12, exp: 0.13 };
   assert.ok(names(tagsFor(fringe)).includes("Consider for next round"));
+});
+
+test("setup tags are about this round's game: none on a player who has played it (docs/adr/0007)", () => {
+  const all = { good: true, poor: true, fav: true, mins: true, run: true };
+  const { tagsFor } = make({ ...deps(new Set()), setupOf: () => all });
+  const SETUPS = ["Good setup", "Poor setup", "Big favourite", "Cheap with minutes", "Hot run"];
+  assert.deepEqual(names(tagsFor(maledon)).filter((t) => SETUPS.includes(t)), SETUPS);
+  // Good setup is the first tag and the only one in the filled colour
+  assert.deepEqual(tagsFor(maledon)[0], ["Good setup", "key"]);
+  assert.deepEqual(names(tagsFor(leday)).filter((t) => SETUPS.includes(t)), []);
 });
