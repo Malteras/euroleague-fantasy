@@ -48,5 +48,7 @@ test("setup tags are about this round's game: none on a player who has played it
   const { tagsFor } = make({ ...deps(new Set()), setupOf: () => all });
   const SETUPS = ["Good setup", "Poor setup", "Big favourite", "Cheap with minutes", "Hot run"];
   assert.deepEqual(names(tagsFor(maledon)).filter((t) => SETUPS.includes(t)), SETUPS);
+  // Good setup is the first tag and the only one in the filled colour
+  assert.deepEqual(tagsFor(maledon)[0], ["Good setup", "key"]);
   assert.deepEqual(names(tagsFor(leday)).filter((t) => SETUPS.includes(t)), []);
 });
