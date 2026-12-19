@@ -53,7 +53,7 @@
  "calOpen": true,
  "rf": "el",
  "rg": "2026-10-28|BJK|OLY|",
- "pmode": "m",
+ "pmode": "q",
  "blTicks": [
   "14:live:cap:2026-11-25:66",
   "14:live:swap:160>7",
@@ -67,5 +67,5 @@
   "t": "BJK"
  },
  "maxTAuto": "19:true",
- "savedAt": "2026-12-19T03:14:21.443Z"
+ "savedAt": "2026-12-19T03:17:30.035Z"
 }
