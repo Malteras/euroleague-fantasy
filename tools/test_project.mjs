@@ -117,14 +117,16 @@ test("on: a player with a EuroLeague game, a FantaSheet xPTS or an Out status ke
 });
 
 // An old flag: Doubtful or Day to day from FantaSheet only, on a player who played his club's last EuroLeague game
-test("a Doubtful or Day to day player who played his club's last game and is not on the injury list counts 85%", () => {
+test("a Doubtful or Day to day player who played his club's last game and is not on the injury list is fit: the flag is dropped", () => {
   const g = (d, min = 25) => ({ d, fpt: 20, min, opp: "X", ha: "H", res: "" });
   const team = D.fixtures[0][1];
   const pl = (id, more) => ({ id, name: `P${id} N${id}`, team, pos: "G", price: 30, xpts: 0, fpt: 20, log: [g("2026-12-17")], ...more });
   const run = (players, injuries = []) => project({ ...D, players, injuries }).players;
   // played the club's last game, flag from FantaSheet only
   const [a, b] = run([pl(1, { status: "Doubtful" }), pl(2, { status: "Day to day" })]);
-  assert.equal(a.play, 0.85); assert.equal(b.play, 0.85);
+  assert.equal(a.play, 1); assert.equal(b.play, 1);
+  assert.equal(a.status, undefined); assert.equal(a.oldFlag, "Doubtful"); assert.equal(b.oldFlag, "Day to day");
+  assert.equal(a.x, run([pl(1, {})])[0].x, "he projects as a player with no flag");
   // on the report's injury list: the news is newer than the game, the status counts
   assert.equal(run([pl(1, { status: "Doubtful" })], [{ name: "P1 N1", team, status: "Doubtful" }])[0].play, 0.3);
   // his club has played since his last game, or he sat that game out: the status counts
