@@ -1245,9 +1245,12 @@ function project(data,opt={}){
   const TM=teamModel(data),nextOf=nextRound(data,dayKeys);
   const TW=data.tradeWindow,look=!(TW&&TW.round===data.round&&TW.nextUnlimited===true);
   // each club's last EuroLeague game on record, and who is on the report's injury list (an old flag, PLAY_STALE)
-  const lastOf={},listed=new Set((data.injuries||[]).map(i=>i.name));
+  // A player's status is his entry in the report's injury list (name + club), else his FantaSheet flag: the list is the
+  // newer news, and until 19 Dec 2026 it was only shown, so a player it had Out with no FantaSheet flag projected as fit.
+  const lastOf={},listed={};(data.injuries||[]).forEach(i=>{if(i.status)listed[i.name+"|"+i.team]=i.status;});
   data.players.forEach(p=>{const g=(p.log||[])[0];if(g&&g.d>(lastOf[p.team]||""))lastOf[p.team]=g.d;});
-  const players=data.players.map(p=>{
+  const players=data.players.map(p0=>{
+    const inj=listed[p0.name+"|"+p0.team],p=inj&&inj!==p0.status?{...p0,status:inj}:p0;
     const l=(p.log||[]).map(g=>g.fpt);
     const l3=l.length?l.slice(0,3).reduce((a,b)=>a+b,0)/Math.min(3,l.length):(p.fpt??0);
     let own=r1(.6*l3+.4*(p.fpt??l3));
@@ -1256,7 +1259,7 @@ function project(data,opt={}){
     const src=p.xpts!=null&&p.xpts>0?"FantaSheet":dg.length?"domestic":"form";
     if(dg.length)own=r1(DOM_K*dg.reduce((a,g)=>a+g.pir,0)/dg.length);
     // chance he plays, from his injury status: a Doubtful or Day to day player only counts that share of his projection
-    const g0=(p.log||[])[0],stale=!out&&p.status in PLAY_CHANCE&&!listed.has(p.name)&&!!g0&&g0.d===lastOf[p.team]&&g0.min>0;
+    const g0=(p.log||[])[0],stale=!out&&p.status in PLAY_CHANCE&&!inj&&!!g0&&g0.d===lastOf[p.team]&&g0.min>0;
     const play=stale?PLAY_STALE:PLAY_CHANCE[p.status]??1;
     const base=out?0:r1(play*(src==="FantaSheet"?r1(.5*p.xpts+.5*own):own));
     // this game's win chance against his club's win rate so far; wa2 is the same for next round's game (look-ahead)
