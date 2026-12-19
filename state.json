@@ -63,7 +63,7 @@
   ],
   "coach": "OLY",
   "bank": 0.4,
-  "cap": 159,
+  "cap": 23,
   "base": "2026-12-19"
  },
  "budgetTouched": false,
@@ -84,5 +84,5 @@
   "t": "BJK"
  },
  "maxTAuto": "19:true",
- "savedAt": "2026-12-19T03:25:10.411Z"
+ "savedAt": "2026-12-19T03:25:13.732Z"
 }
