@@ -48,7 +48,24 @@
   1
  ],
  "coachView": "five",
- "team": null,
+ "team": {
+  "slots": [
+   159,
+   27,
+   118,
+   143,
+   23,
+   66,
+   160,
+   361,
+   53,
+   202
+  ],
+  "coach": "OLY",
+  "bank": 0.4,
+  "cap": 23,
+  "base": "2026-12-19"
+ },
  "budgetTouched": false,
  "calOpen": true,
  "rf": "el",
@@ -67,5 +84,5 @@
   "t": "BJK"
  },
  "maxTAuto": "19:true",
- "savedAt": "2026-12-19T03:25:32.931Z"
+ "savedAt": "2026-12-19T03:25:39.614Z"
 }
