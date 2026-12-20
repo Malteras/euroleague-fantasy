@@ -697,6 +697,7 @@ small,.note,.legend,.rb-legend,.sub,.warnbox,footer{max-width:60ch}
 .coachslot{width:100%;flex-direction:row;justify-content:space-between;padding:12px 14px}
 .coachslot.empty{flex-direction:row;justify-content:center;gap:8px;min-height:auto}
 .mt-money{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+.mt-app{grid-column:1/-1}.mt-app .note{margin:6px 0 0}
 .tv{font-family:var(--display);font-size:30px;font-weight:800;line-height:1}.tv small{font-size:14px;color:var(--muted)}
 .selbar{margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent)}
 .selbtns{display:flex;gap:6px;flex-wrap:wrap}
@@ -1530,12 +1531,20 @@ const REPO_EDIT="https://github.com/Malteras/euroleague-fantasy/edit/main/squad.
 function teamFrom(src){
   src=src||{};
   let slots=Array.isArray(src.slots)&&src.slots.length===10?src.slots.map(i=>i&&byId[i]?i:null):autoSlots((src.players||[]).filter(i=>byId[i]));
-  return {slots,coach:src.coach||null,bank:+(src.bank||0),cap:src.cap&&slots.slice(0,5).includes(src.cap)?src.cap:null,updated:src.updated||"",base:src.base||""};
+  return {slots,coach:src.coach||null,bank:+(src.bank||0),cap:src.cap&&slots.slice(0,5).includes(src.cap)?src.cap:null,updated:src.updated||"",base:src.base||"",credits:creditsOf(src.credits)};
 }
 function autoSlots(ids){
   if(ids.length===10){const L=dayOneLineup(ids.map(i=>byId[i]))||lineup(ids);if(L){const st=L.st.map(p=>p.id),six=L.six?L.six.id:null;const rest=ids.filter(i=>!st.includes(i)&&i!==six);return [...st,six,...rest];}}
   const a=ids.slice(0,10);while(a.length<10)a.push(null);return a;
 }
+// credits:begin
+// The total credits the official app shows for a round (the number after the slash in "6.9/113.5"), typed on My team and
+// saved in squad.json. It is the only number that comes from the game itself: the site's own value is last round's squad
+// at today's prices plus the bank he saved, so one wrong bank stays wrong every round after (20 Dec 2026: the site had
+// 118.7, the app 113.5). For its round it is the team's value, whatever the bank and the starting squad say.
+const creditsOf=c=>c&&+c.total>0&&Number.isInteger(+c.round)?{total:Math.round(+c.total*10)/10,round:+c.round}:null;
+const appCredits=(t,round)=>t&&t.credits&&t.credits.round===round?t.credits.total:null;
+// credits:end
 const teamIds=()=>team.slots.filter(Boolean);
 const teamCost=()=>teamIds().reduce((a,i)=>a+byId[i].price,0)+(team.coach&&coachByTeam[team.coach]?coachByTeam[team.coach].price:0);
 const teamValue=()=>r1(teamCost()+team.bank);
@@ -1543,6 +1552,8 @@ const teamValue=()=>r1(teamCost()+team.bank);
 // bank. Prices do not move until the round is played, so trades cannot change it; a My team bank that disagrees was typed
 // or added up wrong. null when the starting bank is unknown or the round has started.
 function marketValue(){
+  // the app's own number for this round comes first
+  const app=appCredits(team,D.round);if(app!=null&&!roundStarted())return app;
   if(!start||start.bank==null||roundStarted()||!coachByTeam[start.coach]||!start.players.every(i=>byId[i]))return null;
   return r1(start.players.reduce((a,i)=>a+byId[i].price,0)+coachByTeam[start.coach].price+start.bank);
 }
@@ -1573,11 +1584,11 @@ const tradesUsed=(ids=teamIds(),coach=team.coach)=>start?trades(ids,coach,start)
 // a change My team can't make: it needs a trade over the limit (a squad already over may still come down)
 const overLimit=(ids,coach)=>{const u=tradesUsed(ids,coach);return u>tradeLimit()&&u>tradesUsed();};
 const teamValid=()=>{const ids=teamIds(),c=posCount(ids);return ids.length===10&&c.G===4&&c.F===4&&c.C===2&&!!team.coach;};
-function teamJSON(){return {updated:new Date().toISOString().slice(0,10),players:teamIds(),coach:team.coach,bank:r1(team.bank),slots:team.slots,cap:team.cap,
+function teamJSON(){return {updated:new Date().toISOString().slice(0,10),players:teamIds(),coach:team.coach,bank:r1(team.bank),slots:team.slots,cap:team.cap,...(team.credits?{credits:team.credits}:{}),
   names:team.slots.map(i=>i?byId[i].name:null),coachName:team.coach&&coachByTeam[team.coach]?coachByTeam[team.coach].name:null};}
-const sameTeam=(a,b)=>JSON.stringify([a.slots,a.coach,r1(a.bank),a.cap])===JSON.stringify([b.slots,b.coach,r1(b.bank),b.cap]);
+const sameTeam=(a,b)=>JSON.stringify([a.slots,a.coach,r1(a.bank),a.cap,a.credits||null])===JSON.stringify([b.slots,b.coach,r1(b.bank),b.cap,b.credits||null]);
 function teamChanged(){
-  state.team={slots:team.slots,coach:team.coach,bank:team.bank,cap:team.cap,base:savedTeam.updated||""};
+  state.team={slots:team.slots,coach:team.coach,bank:team.bank,cap:team.cap,credits:team.credits,base:savedTeam.updated||""};
   orig={players:teamIds(),coach:team.coach};
   P.forEach(p=>{p.tags=tagsFor(p);});
   state.budgetTouched=false;state.budget=budgetNow();
@@ -1632,7 +1643,7 @@ function resetToStart(){
 const resetBtn=()=>canReset()?`<button type="button" class="chip-toggle" data-reset-round>Back to Round ${D.round-1} squad</button>`:"";
 function bankBox(){
   const b=bankShould();if(b==null)return "";
-  return `<div class="mt-over" role="alert"><b>Bank should be ${b.toFixed(1)}, not ${team.bank.toFixed(1)}.</b> Your team was worth ${marketValue().toFixed(1)} when the market opened (the squad that played Round ${D.round-1} with its bank, at today's prices), and trades do not change that. With ${team.bank.toFixed(1)} the planner spends credits you do not have.
+  return `<div class="mt-over" role="alert"><b>Bank should be ${b.toFixed(1)}, not ${team.bank.toFixed(1)}.</b> ${appCredits(team,D.round)!=null?`The app shows ${marketValue().toFixed(1)} credits for Round ${D.round}, and these players and the coach cost ${teamCost().toFixed(1)}.`:`Your team was worth ${marketValue().toFixed(1)} when the market opened (the squad that played Round ${D.round-1} with its bank, at today's prices), and trades do not change that.`} With ${team.bank.toFixed(1)} the planner spends credits you do not have.
     <p class="mt-over-act"><button type="button" class="chip-toggle" data-fix-bank="${b}">Set bank to ${b.toFixed(1)}</button></p></div>`;
 }
 function overBox(){
@@ -1664,7 +1675,9 @@ function myteam(){
       <div class="benchrow"><div class="lbl">${facts("6th man","counts 100%")}</div>${slotHtml(5)}</div>
       <div><div class="lbl">${facts("Bench","counts 50%")}</div><div class="bench">${[6,7,8,9].map(i=>slotHtml(i)).join("")}</div></div>
       <div class="mt-coach"><div class="lbl">Head coach</div><button type="button" class="slot coachslot${coach?"":" empty"}" data-coach-slot>${coach?`<b>${esc(coach.name)}</b><small>${facts(TEAMS[coach.team][0],`${coach.price.toFixed(1)} cr`)}</small>`:'<span class="plus">+</span><small>Add coach</small>'}</button></div>
-      <div class="mt-money"><div><div class="lbl"><label for="bank">Bank (credits left)</label></div><input id="bank" class="num-input" type="number" step="0.1" min="0" max="30" value="${team.bank}"></div><div><div class="lbl">Team value</div><div class="tv">${teamValue().toFixed(1)}<small> cr</small></div></div></div>
+      <div class="mt-money"><div><div class="lbl"><label for="bank">Bank (credits left)</label></div><input id="bank" class="num-input" type="number" step="0.1" min="0" max="30" value="${team.bank}"></div><div><div class="lbl">Team value</div><div class="tv">${teamValue().toFixed(1)}<small> cr</small></div></div>
+      <div class="mt-app"><div class="lbl"><label for="appCr">Credits in the app</label></div><input id="appCr" class="num-input" type="number" step="0.1" min="80" max="200" value="${appCredits(team,D.round)??""}" placeholder="${budgetNow().toFixed(1)}">
+        <p class="note">${appCredits(team,D.round)!=null?`Checked for Round ${D.round}: the planner spends ${appCredits(team,D.round).toFixed(1)}.`:`Not checked for Round ${D.round}. The site counts ${budgetNow().toFixed(1)} from last round's squad and bank. In the app, My Team shows Credits as two numbers (6.9/113.5): type the second one.`}</p></div></div>
     </div>
    </div>
    ${bar}
@@ -4272,6 +4285,10 @@ function bindTeam(rerender){
     else sel=null;
     rerender();
   });
+  // the app's total for this round: the value is his, so the bank becomes what is left of it (under 0: over budget)
+  const appCr=$("#appCr");if(appCr)appCr.onchange=e=>{const v=parseFloat(e.target.value);
+    if(e.target.value===""){team.credits=null;}else if(!isNaN(v)&&v>=80){team.credits=creditsOf({total:v,round:D.round});team.bank=r1(team.credits.total-teamCost());}
+    teamChanged();rerender();};
   const bank=$("#bank");if(bank)bank.onchange=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)&&v>=0){team.bank=v;teamChanged();rerender();}};
   document.querySelectorAll("[data-reset-round]").forEach(b=>b.onclick=()=>{resetToStart();rerender();});
   document.querySelectorAll("[data-fix-bank]").forEach(b=>b.onclick=()=>{team.bank=+b.dataset.fixBank;teamChanged();rerender();});

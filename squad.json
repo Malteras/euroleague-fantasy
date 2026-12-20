@@ -13,7 +13,7 @@
   202
  ],
  "coach": "OLY",
- "bank": 0.4,
+ "bank": -4.8,
  "slots": [
   159,
   27,
@@ -39,5 +39,9 @@
   "Ąžuolas Tubelis",
   "Nikos Rogkavopoulos"
  ],
- "coachName": "Georgios Bartzokas"
+ "coachName": "Georgios Bartzokas",
+ "credits": {
+  "total": 113.5,
+  "round": 19
+ }
 }
