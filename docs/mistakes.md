@@ -336,3 +336,13 @@ Each entry: what went wrong, why, and the guard. Read this before changing the b
   the team's value (`appCredits()` first in `marketValue()`), the bank becomes what is left of it, and it is saved in
   squad.json (`credits: {total, round}`). Until it is typed for the round, the field says "Not checked" and what the site
   counts instead. Before giving a team for a free-trade window, ask what the app shows when that line says "Not checked".
+
+## 20 Dec 2026 · options given on yesterday's data and a three-day-old injury list
+- **What:** four lists of Round 19 options were given from data.json built on 19 Dec, whose injury list was from
+  17 Dec. That list had Mičić Doubtful and did not have Yabusele (out), Nwora, Hayes-Davis or Kamar Baldwin
+  (all missed Round 18). The lists also left out the coach. He asked whether the data was from November.
+- **Why:** the builder was only run by the daily report. Advice in a conversation used whatever data.json was in the
+  repository, and nothing said how old it was.
+- **Guard:** CLAUDE.md rule 11: before any advice, `updated` in data.json is today, or the builder and the injury list
+  are run first; every piece of advice names the date of its data and of its injury list. Rule 12: the app's credits
+  first, and the coach in every list of options.
