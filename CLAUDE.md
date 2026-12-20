@@ -8,7 +8,7 @@ Game rules: docs/rules.md (from the official rules book; it wins over every othe
 
 ## Part A · Every run, including the daily report: advice and numbers
 
-Rules that must never be broken:
+Rules that must never be broken (7 to 10 are in Part B):
 1. Ask "what day is it, and which games are already played?" before any advice. Played games mean the round has started:
    no trades until the next deadline. A player who has played never comes onto the court and never becomes captain; he
    can go from the court to the bench (his score then counts 50%). Any swap and any of the five formations is allowed;
@@ -20,6 +20,14 @@ Rules that must never be broken:
 6. A player who has played this round: report his score and his real credit change from the game. Never give a projection
    for a game that is played (today's projection already includes it), and his next game is next round's. Next round's
    projection is not known until this round is finished. Every day of the round more players are in this state.
+11. Fresh data before any advice. Before a team, a trade, a captain call or a list of options, read `updated` in data.json.
+   If it is not today, rebuild first (README, "Daily update": the builder, then the injury list read again from
+   BasketNews's injury page that day, then `--alerts`) and only then answer. Every piece of advice says the date of
+   its data and of its injury list ("data of 20 Dec, injuries BasketNews 20 Dec"). If a rebuild is not possible, say
+   so in the first line, before the advice. An injury list older than today is old: never carry it over unread.
+12. His credits before any team. A team or options are built for the credits the app shows him ("Credits in the app" on
+   My team, `credits` in squad.json, for this round). If it is not typed for this round, ask him for the number
+   first. Every list of options names the coach and his price: the coach is part of the team and of the budget.
 
 Never write a game rule from memory: find it in docs/rules.md or the official rules book first.
 
