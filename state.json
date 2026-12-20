@@ -42,27 +42,23 @@
  "dtab": "overview",
  "allGames": false,
  "collapsed": [],
- "form": [
-  3,
-  1,
-  1
- ],
+ "form": null,
  "coachView": "five",
  "team": {
   "slots": [
-   159,
+   23,
+   329,
    27,
    118,
-   143,
-   23,
    66,
+   313,
+   159,
+   245,
    160,
-   361,
-   53,
-   202
+   361
   ],
   "coach": "OLY",
-  "bank": 0.4,
+  "bank": 1.1,
   "cap": 23,
   "base": "2026-12-19"
  },
@@ -84,5 +80,5 @@
   "t": "BJK"
  },
  "maxTAuto": "19:true",
- "savedAt": "2026-12-20T02:32:07.782Z"
+ "savedAt": "2026-12-20T02:32:19.309Z"
 }
