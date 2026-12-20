@@ -2487,6 +2487,32 @@ function optimise(){
   // gems: the trades Include hidden gems changed, null when off
   return {S,coach,ev,cap,chase,gems,cost:cost(S,coach),trades:moves(S,coach),used:trades(S,coach),warnings:own.warnings,bar,near:nearMisses(S,coach,own.lim,state.lam,bar),flat};
 }
+// A half-filled team (#164): the proposal fills the empty spots and keeps every player he has set. Before 20 Dec 2026
+// it showed nothing until the team was full. The optimiser runs on a full team: each empty spot holds the cheapest
+// player of its position as a stand-in, marked Leave out so it is always replaced, and his players count as Must have.
+// Only before the round starts, and only while no position has more than it may hold.
+const NEED={G:4,F:4,C:2};
+function fillable(ids,coach){
+  if(TRADES_CLOSED)return false;
+  const c={G:0,F:0,C:0};ids.forEach(i=>{if(byId[i])c[byId[i].pos]++;});
+  return (ids.length<10||!coach)&&Object.keys(NEED).every(k=>c[k]<=NEED[k]);
+}
+function withFill(ids,coach,fn){
+  if(!fillable(ids,coach))return null;
+  const kept=ids.filter(i=>byId[i]),c={G:0,F:0,C:0};kept.forEach(i=>c[byId[i].pos]++);
+  const avoids=new Set(state.avoids),S=kept.slice(),stand=[];
+  for(const k of Object.keys(NEED))for(let n=c[k];n<NEED[k];n++){
+    const q=P.filter(p=>p.pos===k&&!S.includes(p.id)&&!avoids.has(p.id)&&clubOk(S.concat(p.id))).sort((a,b)=>a.price-b.price||a.x-b.x)[0];
+    if(!q)return null;S.push(q.id);stand.push(q.id);}
+  const coach0=coach||C.slice().sort((a,b)=>a.price-b.price||a.x-b.x)[0].team;
+  const keep={orig,pins:state.pins,avoids:state.avoids,coachPin:state.coachPin};
+  orig={players:S,coach:coach0};
+  state.pins=[...new Set(state.pins.concat(kept))];state.avoids=state.avoids.concat(stand);
+  let R;try{R=fn();}finally{orig=keep.orig;state.pins=keep.pins;state.avoids=keep.avoids;state.coachPin=keep.coachPin;}
+  const empty=10-kept.length+(coach?0:1);
+  return {...R,trades:moves(R.S,R.coach),near:[],
+    warnings:[`${empty} empty ${empty===1?"spot":"spots"} on My team: the proposal fills ${empty===1?"it":"them"} and keeps the ${kept.length} players you set.`].concat(R.warnings||[])};
+}
 // "Just missed": for each kept player, the best single swap that would add something at this setting but stays under the bar.
 // Shown under the trades so it's clear why a better-projected player isn't proposed.
 function nearMisses(S,coach,lim,lam,bar){
@@ -2590,8 +2616,9 @@ window.addEventListener("popstate",()=>{const p=pageFromHash()||"team";if(p!==pa
 function render(){
   TRADES_CLOSED=roundStarted();
   const pm=state.pmode==="m"?"m":"q";
-  result=teamValid()?withMode(pm,optimise):null;
-  resultAlt=(teamValid()&&page==="team")?withMode(pm==="m"?"q":"m",optimise):null;
+  const ids0=teamIds(),fill=m=>withFill(ids0,team.coach,()=>withMode(m,optimise));
+  result=teamValid()?withMode(pm,optimise):fill(pm);
+  resultAlt=page!=="team"?null:teamValid()?withMode(pm==="m"?"q":"m",optimise):fill(pm==="m"?"q":"m");
   const app=document.getElementById("app");
   const dr=document.getElementById("drawer-root");
   const ex=dr.querySelector(".drawer");
@@ -2607,7 +2634,7 @@ function render(){
      if(nx&&nx.innerHTML!==ex2.innerHTML){const sc=ex2.scrollTop;ex2.innerHTML=nx.innerHTML;ex2.scrollTop=sc;}}else tr.innerHTML=html;}
   document.querySelectorAll(".top nav a[data-page]").forEach(a=>{const on=a.dataset.page===page;a.classList.toggle("on",on);if(on){a.setAttribute("aria-current","page");const n=a.parentElement;if(n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.offsetLeft-12;}else a.removeAttribute("aria-current");});
   const body={
-    team:()=>alertBox()+watchBox()+hero()+myteam()+proposalHead()+(result?withMode(state.pmode==="m"?"m":"q",proposal):`<section><div class="warnbox">Finish your team (4 guards, 4 forwards, 2 centres and a coach) to see the proposal.</div></section>`),
+    team:()=>alertBox()+watchBox()+hero()+myteam()+proposalHead()+(result?withMode(state.pmode==="m"?"m":"q",proposal):`<section><div class="warnbox">${TRADES_CLOSED?"Finish your team (4 guards, 4 forwards, 2 centres and a coach) to see the plan.":"Your team has more players in one position than it may hold (4 guards, 4 forwards, 2 centres). Take one out to see the proposal."}</div></section>`),
     report:report,players:market,teams:teamsPage,coaches:coaches,results:results}[page];
   app.innerHTML=body()+`<footer>Projection = half FantaSheet's xPTS for the next game, half his form (60% of the last three EuroLeague games + 40% of the season average); form only where xPTS is missing. The part of a projection above 0.8 × his price counts 35% less: players projected far above their price scored well under it in Rounds 7 to 17. A trade is only proposed when it adds at least 3 points to the objective (1 in an unlimited window) or frees credits for one that does. Expected price change = (projection − 1.1 × price) ÷ 25. Coach projection = expected points from the likely final margin: both clubs' average margins plus home court. A trade also counts half of next round's projected points (Proposal 2; coaches in both). Data updated ${esc(D.updated)}: scores from the official EuroLeague box scores, prices and xPTS from FantaSheet. Only EuroLeague games score.${BUILD?` Site version ${esc(BUILD.slice(0,7))}.`:""}</footer>`;
   bind();
@@ -4367,7 +4394,7 @@ function bind(){
     lam.addEventListener("input",e=>{
       const i=wmmPos(+e.target.value);state.lam=STOPS[i];wmmSync(i);
       const pm=state.pmode==="m"?"m":"q";
-      result=withMode(pm,optimise);const parts=withMode(pm,()=>proposalParts(result));
+      result=teamValid()?withMode(pm,optimise):withFill(teamIds(),team.coach,()=>withMode(pm,optimise));if(!result)return;const parts=withMode(pm,()=>proposalParts(result));
       $("#propTiles").innerHTML=parts.tiles;$("#propWarn").innerHTML=parts.warn;$("#propTrades").innerHTML=parts.trades;$("#propBody").innerHTML=parts.body;
     });
     lam.addEventListener("change",()=>{rerender();const n=$("#lam");if(n)n.focus({preventScroll:true});});
