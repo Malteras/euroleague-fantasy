@@ -42,6 +42,12 @@ when the round's market opened (data.json `tradeBase`): trades already saved on 
 bought this round is still that one trade (Faye → Nebo, then Nebo → Hayes, is Faye → Hayes); bringing a sold player back frees it.
 _Avoid_: Transfer, swap
 
+**Credits in the app**:
+The total credits the official app shows for a round: the number after the slash in "6.9/113.5" on its My Team screen.
+Typed on My team once a round; for that round it is the team's value and what the proposal may spend, and the bank is what
+is left of it after the squad and the coach. Without it the site counts last round's squad at today's prices plus its bank.
+_Avoid_: budget (the proposal's own field), team value (what My team adds up to)
+
 **Free-trade window**:
 One of the 6 rounds where trades are unlimited.
 _Avoid_: Wildcard, unlimited round

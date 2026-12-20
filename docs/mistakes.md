@@ -325,3 +325,14 @@ Each entry: what went wrong, why, and the guard. Read this before changing the b
 - **Guard:** `dayOneLineup()` counts locked starters (no later player can take his place in one of the five formations)
   and prefers fewer, before the projection sum. tools/test_dayone.mjs has the Round 13 squad. When a lineup is proposed
   for a round with turns, ask of every early starter: after his game, who can replace him?
+
+## 20 Dec 2026 · a team proposed for 118.7 credits when he had 113.5
+- **What:** Round 19, a free-trade window. The site showed a team value of 118.7 and the proposal spent 118.3. He set it
+  in the official app and it did not fit: the app showed 113.5 credits. Two more teams were given on the same wrong number.
+- **Why:** the site never reads the game's own number. Its value is last round's squad at today's prices plus the bank
+  saved with it (data.json `tradeBase`), and that bank (5.2) came from his saves on the site, where it is typed or added up
+  from swaps. One wrong bank stays wrong every round after, and "Bank should be…" only guards against trades changing it.
+- **Guard:** My team has "Credits in the app": the total the app shows (the number after the slash). For its round it is
+  the team's value (`appCredits()` first in `marketValue()`), the bank becomes what is left of it, and it is saved in
+  squad.json (`credits: {total, round}`). Until it is typed for the round, the field says "Not checked" and what the site
+  counts instead. Before giving a team for a free-trade window, ask what the app shows when that line says "Not checked".
