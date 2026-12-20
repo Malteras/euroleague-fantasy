@@ -21,7 +21,7 @@ const src = [line("const TEAMS="), "const r1=v=>Math.round(v*10)/10;", line("con
     byId=Object.fromEntries(P.map(p=>[p.id,p]));C=R.coaches;coachByTeam=Object.fromEntries(C.map(c=>[c.team,c]));
     orig={players:squad.players,coach:squad.coach};P.forEach(p=>{p.sd=spreadOf(p);});state.budget=budget;}`,
   "const live=()=>({D,P,orig,state:{...state}});"].join("\n");
-const load = () => new Function(src + "\nreturn {project,withRound,withMode,optimise,tradePairs,setLive,live,spreadOf,setState,closeTrades,DIFF_PTS,byId:()=>byId};")();
+const load = () => new Function(src + "\nreturn {project,withRound,withMode,optimise,withFill,tradePairs,setLive,live,spreadOf,setState,closeTrades,DIFF_PTS,byId:()=>byId};")();
 
 // A small round: two turns, six clubs, each player with three games behind him at his form f.
 const W = "2026-10-21", T = "2026-10-22";
@@ -334,4 +334,33 @@ test("a shortlist never changes the plan", () => {
   assert.ok(A.length > 50, "a real plan");
   assert.equal(plan([11, 12, 13, 1, 4]), A, "shortlisting incoming and squad players changes nothing");
   assert.equal(plan(undefined), A, "an older save without stars plans the same");
+});
+
+// 20 Dec 2026: he put half a team on My team and the proposal was gone ("Finish your team"). With empty spots the
+// proposal fills them: it keeps every player he set, fills each position to 4 G, 4 F, 2 C, and picks a coach.
+test("a half team: the proposal keeps the players set and fills the empty spots", () => {
+  const m = load(), d = round();
+  const half = [1, 2, 5, 6, 9];                        // 2 guards, 2 forwards, 1 centre, no coach
+  m.setLive(d, { players: half, coach: null }, budget(d));
+  m.setState({ maxT: 99, lam: 0, pins: [], avoids: [] });
+  const r = m.withFill(half, null, () => m.withMode("q", m.optimise));
+  assert.ok(r, "a proposal");
+  for (const id of half) assert.ok(has(r, id), `${id} kept`);
+  assert.equal(r.S.length, 10);
+  const n = { G: 0, F: 0, C: 0 };
+  r.S.forEach(i => n[m.byId()[i].pos]++);
+  assert.deepEqual(n, { G: 4, F: 4, C: 2 });
+  assert.ok(r.coach, "a coach");
+  assert.match(r.warnings[0], /^6 empty spots on My team/);
+  // the state is put back
+  assert.deepEqual(m.live().state.pins, []);
+  assert.deepEqual(m.live().state.avoids, []);
+});
+
+test("a full or overfull team is not filled", () => {
+  const m = load(), d = round();
+  m.setLive(d, d.squad, budget(d));
+  assert.equal(m.withFill(d.squad.players, "PAO", () => m.withMode("q", m.optimise)), null);
+  // three centres: more than a position may hold
+  assert.equal(m.withFill([9, 10, 14], null, () => m.withMode("q", m.optimise)), null);
 });

@@ -355,3 +355,12 @@ Each entry: what went wrong, why, and the guard. Read this before changing the b
   its last two EuroLeague games agree (one game can be an assistant standing in). Price and points stay FantaSheet's:
   they belong to the club. A coach who has left and whose successor has not coached two games yet (Hapoel, Itoudis)
   keeps the old name until then: say so in the report.
+
+## 20 Dec 2026 · Half a team on My team and no proposal at all
+- **What:** in a free-trade window he cleared four spots on My team to rebuild. The proposal disappeared and the page
+  said "Finish your team", so the planner gave nothing for exactly the spots he wanted filled.
+- **Why:** the optimiser only ran for a full team (`teamValid()`); an empty spot was treated as an error, not as a trade
+  to make.
+- **Guard:** `withFill()` in index.html: with empty spots (and no position over its limit) the proposal keeps every
+  player he set, fills each position to 4 G, 4 F, 2 C and picks a coach, and says how many spots it filled. Apply trades
+  puts them in. Tests in tools/test_optimiser.mjs.
