@@ -59,7 +59,7 @@
    361
   ],
   "coach": "MIL",
-  "bank": 8.3,
+  "bank": 4.3,
   "cap": 23,
   "credits": {
    "total": 113.5,
@@ -85,5 +85,5 @@
   "t": "BJK"
  },
  "maxTAuto": "19:true",
- "savedAt": "2026-12-20T23:27:17.506Z"
+ "savedAt": "2026-12-20T23:27:19.521Z"
 }
