@@ -609,5 +609,14 @@ class OfficialDatesTest(unittest.TestCase):
         self.assertEqual(fx, [['2026-12-04', 'KBA', 'MTA']])
 
 
+class CoachName(unittest.TestCase):
+    def test_name_from_the_box_score(self):
+        self.assertEqual(elbuild.coach_name('BANCHI, LUCA'), 'Luca Banchi')
+    def test_last_two_games_agree(self):
+        self.assertEqual(elbuild.bench_coach(['POETA, GIUSEPPE', 'BANCHI, LUCA', 'RAMONDINO, MARCO', 'BANCHI, LUCA', 'BANCHI, LUCA']), 'Luca Banchi')
+    def test_a_stand_in_for_one_game_changes_nothing(self):
+        self.assertIsNone(elbuild.bench_coach(['BANCHI, LUCA', 'RAMONDINO, MARCO']))
+        self.assertIsNone(elbuild.bench_coach(['BANCHI, LUCA']))
+
 if __name__ == '__main__':
     unittest.main()

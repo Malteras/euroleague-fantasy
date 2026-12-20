@@ -346,3 +346,12 @@ Each entry: what went wrong, why, and the guard. Read this before changing the b
 - **Guard:** CLAUDE.md rule 11: before any advice, `updated` in data.json is today, or the builder and the injury list
   are run first; every piece of advice names the date of its data and of its injury list. Rule 12: the app's credits
   first, and the coach in every list of options.
+
+## 20 Dec 2026 · Milano's coach was Poeta on the site and Banchi in the app
+- **What:** the Coaches page and every proposal named Giuseppe Poeta for Milano. The app has Luca Banchi, who had
+  coached Milano's EuroLeague games for weeks. Žalgiris had the same fault (Masiulis for Šernius).
+- **Why:** coach names came only from FantaSheet's price table, which keeps the old name after a club changes coach.
+- **Guard:** `official_coaches()` in tools/elbuild.py: the name is the coach in the club's official box scores, when
+  its last two EuroLeague games agree (one game can be an assistant standing in). Price and points stay FantaSheet's:
+  they belong to the club. A coach who has left and whose successor has not coached two games yet (Hapoel, Itoudis)
+  keeps the old name until then: say so in the report.
