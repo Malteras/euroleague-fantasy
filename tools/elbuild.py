@@ -197,6 +197,31 @@ def pace_games(pages):
         out += [(d, loc, a, b), (d, road, b, a)]
     return out
 
+def coach_name(s):
+    """'BANCHI, LUCA' (the official box score) -> 'Luca Banchi'."""
+    last, _, first = (s or '').partition(',')
+    return ' '.join(w.capitalize() for w in (first + ' ' + last).split())
+
+def bench_coach(names):
+    """The club's head coach from its box scores, oldest game first: the name on its last two games when they agree.
+    One game is not enough: an assistant stands in for a game (Milan's game 136). None when they differ."""
+    names = [n for n in names if n]
+    return coach_name(names[-1]) if len(names) >= 2 and names[-1] == names[-2] else None
+
+def official_coaches(pages):
+    """{club: head coach} from the official box scores of the finished games. FantaSheet's coach table keeps a name
+    after the club has changed coach (Milan: Poeta, when Banchi had coached it for weeks)."""
+    f = get(EL_API, os.path.join(pages, 'el_games.json'))
+    try: games = sorted((g for g in json.load(open(f))['data'] if g.get('played')), key=lambda g: g['date'])
+    except Exception: return {}
+    by = {}
+    for g in games:
+        try: stats = json.load(open(os.path.join(pages, f"el_box{g['gameCode']}.json")))['Stats']
+        except Exception: continue
+        for side, s in zip(('local', 'road'), stats):
+            by.setdefault(EL_CODE.get(g[side]['club']['code'], g[side]['club']['code']), []).append(s.get('Coach'))
+    return {c: n for c, n in ((c, bench_coach(v)) for c, v in by.items()) if n}
+
 def pace_table(games, before):
     """{club: {pace, pace_for, pace_allowed, pace_gp}} from the games played before the date. pace is the average game
     (both teams' possessions over two); pace_for and pace_allowed are the club's own and its opponents' possessions."""
@@ -647,6 +672,11 @@ def main():
                 lastpts = [c['pts']] + (p0[:1] if p0 and old.get('coachRound') != last else p0[1:2])
                 coaches.append({'name':c['name'],'team':code,'price':c['price'],'chg':c['chg'],'last':lastpts})
             old['coachRound'] = last
+    # the coach's name is the official one: who sat on the club's bench in its last two EuroLeague games
+    bench = official_coaches(pages)
+    renamed = [f"{c['team']} {c['name']} -> {bench[c['team']]}" for c in coaches if bench.get(c['team']) and norm(bench[c['team']]) != norm(c['name'])]
+    coaches = [{**c, 'name': bench[c['team']]} if bench.get(c['team']) and norm(bench[c['team']]) != norm(c['name']) else c for c in coaches]
+    if renamed: print('coach names from the official box scores: ' + '; '.join(renamed))
     # fixtures from next games
     fx = {}
     for p in players:
