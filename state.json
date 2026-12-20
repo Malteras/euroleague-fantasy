@@ -59,11 +59,15 @@
    361
   ],
   "coach": "OLY",
-  "bank": 1.1,
+  "bank": -4.1,
   "cap": 23,
+  "credits": {
+   "total": 113.5,
+   "round": 19
+  },
   "base": "2026-12-19"
  },
- "budgetTouched": true,
+ "budgetTouched": false,
  "calOpen": true,
  "rf": "el",
  "rg": "2026-10-28|BJK|OLY|",
@@ -81,5 +85,5 @@
   "t": "BJK"
  },
  "maxTAuto": "19:true",
- "savedAt": "2026-12-20T02:38:52.743Z"
+ "savedAt": "2026-12-20T17:10:00.346Z"
 }
