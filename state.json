@@ -39,7 +39,7 @@
  "maxOwn": null,
  "fit": false,
  "only": false,
- "tag": "Captain option",
+ "tag": "Keep: gaining",
  "dtab": "overview",
  "allGames": false,
  "collapsed": [],
@@ -64,5 +64,5 @@
   "t": "BJK"
  },
  "maxTAuto": "19:true",
- "savedAt": "2026-12-21T08:35:24.876Z"
+ "savedAt": "2026-12-21T08:35:29.440Z"
 }
