@@ -8,12 +8,12 @@
   66,
   347,
   159,
-  205,
+  358,
   217,
   361
  ],
  "coach": "MIL",
- "bank": 0.3,
+ "bank": 0,
  "slots": [
   23,
   160,
@@ -22,7 +22,7 @@
   66,
   347,
   159,
-  205,
+  358,
   217,
   361
  ],
@@ -39,7 +39,7 @@
   "Moses Wright",
   "Davis Bertans",
   "Chris Jones",
-  "Eleftherios Mantzoukas",
+  "Giampaolo Ricci",
   "David Kramer",
   "Dejan Davidovac"
  ],
