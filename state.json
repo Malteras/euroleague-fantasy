@@ -33,7 +33,7 @@
  "newDom": true,
  "pos": "ALL",
  "day": "ALL",
- "sort": "price",
+ "sort": "val",
  "vwin": 0,
  "maxPr": null,
  "maxOwn": null,
@@ -64,5 +64,5 @@
   "t": "BJK"
  },
  "maxTAuto": "19:true",
- "savedAt": "2026-12-21T08:32:36.166Z"
+ "savedAt": "2026-12-21T08:32:52.798Z"
 }
