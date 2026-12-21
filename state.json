@@ -24,8 +24,8 @@
  ],
  "starOnly": false,
  "coachPin": "MIL",
- "budget": 113.5,
- "maxT": 99,
+ "budget": 104.1,
+ "maxT": 4,
  "lam": 0,
  "noInj": true,
  "chase": true,
@@ -63,6 +63,6 @@
   "k": "2026-10-28|BJK|OLY|",
   "t": "BJK"
  },
- "maxTAuto": "19:true",
- "savedAt": "2026-12-21T23:32:23.291Z"
+ "maxTAuto": "16:false",
+ "savedAt": "2026-12-21T23:34:30.411Z"
 }
