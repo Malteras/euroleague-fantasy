@@ -40,7 +40,7 @@
  "fit": false,
  "only": false,
  "tag": "Consider for next round",
- "dtab": "overview",
+ "dtab": "fixtures",
  "allGames": false,
  "collapsed": [],
  "form": null,
@@ -64,5 +64,5 @@
   "t": "BJK"
  },
  "maxTAuto": "19:true",
- "savedAt": "2026-12-21T08:27:13.784Z"
+ "savedAt": "2026-12-21T08:27:15.752Z"
 }
