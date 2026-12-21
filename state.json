@@ -26,7 +26,7 @@
  "coachPin": "MIL",
  "budget": 113.5,
  "maxT": 99,
- "lam": 60,
+ "lam": 0,
  "noInj": true,
  "chase": true,
  "gems": true,
@@ -64,5 +64,5 @@
   "t": "BJK"
  },
  "maxTAuto": "19:true",
- "savedAt": "2026-12-21T08:26:06.070Z"
+ "savedAt": "2026-12-21T08:26:09.970Z"
 }
