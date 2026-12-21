@@ -703,9 +703,8 @@ small,.note,.legend,.rb-legend,.sub,.warnbox,footer{max-width:60ch}
 .selbtns{display:flex;gap:6px;flex-wrap:wrap}
 /* greyed by colour, not opacity, so the tooltip inside keeps its colours (docs/mistakes.md) */
 .btn-primary.dis{background:var(--raise);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);cursor:not-allowed}
-.checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.chk{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px}
-.chk.ok{background:var(--good-soft);color:var(--good)}.chk.bad{background:var(--bad-soft);color:var(--bad)}
+.mt-faults{margin:12px 0 0;padding:8px 12px 8px 28px;border-radius:10px;background:var(--bad-soft);color:var(--bad);font-size:13px;font-weight:600}
+.mt-faults li+li{margin-top:2px}
 .savehelp{margin-top:12px;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--accent)}
 .savehelp a{color:var(--accent);font-weight:700}
 .savehelp textarea{width:100%;margin-top:10px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--raise);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
@@ -1563,19 +1562,27 @@ const budgetNow=()=>marketValue()??teamValue();
 const bankShould=()=>{const mv=marketValue();if(mv==null)return null;const b=r1(mv-teamCost());return Math.abs(b-team.bank)>.05?b:null;};
 function posCount(ids){const c={G:0,F:0,C:0};ids.forEach(i=>c[byId[i].pos]++);return c;}
 function starterForm(){const st=team.slots.slice(0,5).filter(Boolean);if(st.length<5)return null;const c=posCount(st);return FORMS.find(([g,f,cc])=>g===c.G&&f===c.F&&cc===c.C)?[c.G,c.F,c.C]:false;}
-function teamChecks(){
+// #165: My team shows no row of checks. A missing position is written on its empty spot (emptyPos), a missing coach
+// on the coach spot, and the save button says "Finish the team first". teamFaults() is only what is wrong and shown
+// nowhere else: one line under the team, and nothing at all when the team is fine. (Over the trade limit: overBox.)
+function teamFaults(){
   const ids=teamIds(),c=posCount(ids),club={};ids.forEach(i=>{const t=byId[i].team;club[t]=(club[t]||0)+1;});
-  const maxClub=Math.max(0,...Object.values(club));const form=starterForm();
-  return [
-    {ok:c.G===4,t:`${c.G}/4 guards`},{ok:c.F===4,t:`${c.F}/4 forwards`},{ok:c.C===2,t:`${c.C}/2 centres`},
-    {ok:!!team.coach,t:team.coach?"Coach set":"No coach"},
-    {ok:maxClub<=6,t:`Max ${maxClub} from one club`},
-    {ok:!!form,t:form?`Formation ${form.join("-")}`:form===null?"Starting five not full":"Starting five: invalid formation"},
-    {ok:!!team.cap,t:team.cap?`Captain ${byId[team.cap].short}`:"No captain"},
-    {ok:team.bank>=0,t:team.bank>=0?`Bank ${team.bank.toFixed(1)}`:`Over budget by ${(-team.bank).toFixed(1)}`},
-    ...(start?[(()=>{const u=tradesUsed(),L=tradeLimit();
-      return {ok:u<=L,t:L===Infinity?`${u} trades (free-trade window)`:u>L?`${u}/${L} trades: ${u-L} too many`:`${u}/${L} trades`};})()]:[]),
-  ];
+  const out=[],NEED_={G:4,F:4,C:2},PL={G:"guards",F:"forwards",C:"centres"};
+  for(const k of ["G","F","C"])if(c[k]>NEED_[k])out.push(`${c[k]} ${PL[k]}: the team holds ${NEED_[k]}.`);
+  for(const [t,n] of Object.entries(club))if(n>6)out.push(`${n} players from ${TEAMS[t]?TEAMS[t][0]:t}: at most 6 from one club.`);
+  if(starterForm()===false)out.push("The starting five is not one of the five formations.");
+  if(ids.length&&!team.cap)out.push("No captain: tap a player on the court and make him captain.");
+  if(team.bank<0)out.push(`Over budget by ${(-team.bank).toFixed(1)} credits.`);
+  return out;
+}
+// The position each empty bench or 6th man spot asks for: the positions the team still needs (4 G, 4 F, 2 C), less those
+// the empty court spots already ask for (courtRows' epos), handed out in slot order. null when nothing is missing.
+function emptyPos(courtEpos){
+  const c=posCount(teamIds()),miss=[];
+  for(const [k,n] of [["G",4],["F",4],["C",2]])for(let j=c[k];j<n;j++)miss.push(k);
+  Object.values(courtEpos||{}).forEach(k=>{const j=miss.indexOf(k);if(j>=0)miss.splice(j,1);});
+  const out={};for(let i=5;i<10;i++)if(!team.slots[i]&&miss.length)out[i]=miss.shift();
+  return out;
 }
 // Trades this round on My team, counted from the squad that played the round before (data.json tradeBase, see trades());
 // the coach counts. Without a tradeBase there is nothing to count from.
@@ -1617,10 +1624,11 @@ function applyForm(f){
   team.slots=slots.slice(0,10);
   if(team.cap&&!team.slots.slice(0,5).includes(team.cap))team.cap=null;
 }
-function slotHtml(i,ep){
-  const id=team.slots[i],p=id?byId[id]:null,role=i<5?(ep?POSN[ep]:"Starter"):i===5?"6th man":"Bench";
+function slotHtml(i,ep,off){
+  // an empty spot names the position it needs (#165); off: a 6th man or bench spot, whose aria label keeps its role
+  const id=team.slots[i],p=id?byId[id]:null,role=ep?POSN[ep]:i<5?"Starter":i===5?"6th man":"Bench";
   const cls=`slot${p?"":" empty"}${sel===i?" sel":""}`;
-  if(!p)return `<button type="button" class="${cls}" data-slot="${i}"${ep?` data-epos="${ep}"`:""} aria-label="${role}: add a player"><span class="plus">+</span><small>${role}</small></button>`;
+  if(!p)return `<button type="button" class="${cls}" data-slot="${i}"${ep?` data-epos="${ep}"`:""} aria-label="${off?`${i===5?"6th man":"Bench"}: add a ${ep?POSN[ep].toLowerCase():"player"}`:`${role}: add a player`}"><span class="plus">+</span><small>${role}</small></button>`;
   return `<button type="button" class="${cls}" data-slot="${i}" draggable="true" aria-pressed="${sel===i}" aria-label="${esc(p.name)}, ${role}${team.cap===id?", captain":""}">${team.cap===id?`<span class="capb has-tip">C${tipPick("Lineup","Captain","His score counts double.")}</span>`:""}${jersey(p.team,p.pos)}<b>${esc(p.short)}</b><small>${p.price.toFixed(1)} cr</small>${turnOf2(p.day)?`<small>${esc(turnOf2(p.day))}</small>`:""}</button>`;
 }
 // over the round's trade limit: a banner at the top of My team, and Save refuses (until the round starts: then the squad is
@@ -1655,11 +1663,11 @@ function overBox(){
 }
 function myteam(){
   const saved=sameTeam(team,savedTeam);
-  const checks=teamChecks().map(c=>`<span class="chk ${c.ok?"ok":"bad"}">${c.ok?"✓":"!"} ${esc(c.t)}</span>`).join("");
+  const faults=teamFaults();
   const sp=sel!=null&&team.slots[sel]?byId[team.slots[sel]]:null;
   const bar=sp?`<div class="selbar"><span><b>${plink(sp)}</b> selected. Tap another spot to swap.</span><span class="selbtns">${TRADES_CLOSED?`<button type="button" class="btn-primary sm dis has-tip" data-act="suggest" aria-disabled="true">Suggest replacements${tipPick("Trades closed","Suggest replacements",`${D.roundLabel} has started (first tip-off ${dayFmt(D.deadline)}). Trades are closed until the next round's deadline, so no player can come in from outside your squad.`,"You can still swap your own players between court and bench and move the captain.")}</button>`:`<button type="button" class="btn-primary sm" data-act="suggest">Suggest replacements</button>`}${sel<5?`<button type="button" class="chip-toggle" data-act="cap">Make captain</button>`:""}<button type="button" class="chip-toggle" data-act="replace">Replace</button><button type="button" class="chip-toggle" data-act="remove">Remove</button><button type="button" class="chip-toggle" data-open="${sp.id}">Profile</button><button type="button" class="chip-toggle" data-act="cancel">Done</button></span></div>`:`<p class="note" style="margin:0">Tap a player, then tap another spot to swap them. On a computer you can also drag. Tap an empty spot to add a player.</p>`;
   const coach=team.coach&&coachByTeam[team.coach];
-  const cr=courtRows(),fk=cr.f.join("-");
+  const cr=courtRows(),fk=cr.f.join("-"),bp=emptyPos(cr.epos);
   const formSeg=`<div class="formbar"><span class="lbl" style="margin:0">Formation</span><div class="seg sm" id="formSeg" role="group" aria-label="Formation">${FORMS.map(f=>{const k=f.join("-");return `<button type="button" data-form="${k}" class="has-tip${k===fk?" on":""}" aria-pressed="${k===fk}">${f[0]}G ${f[1]}F ${f[2]}C${tipPick("Formation",`${f[0]}G ${f[1]}F ${f[2]}C`,`${f[0]} guard${f[0]>1?"s":""}, ${f[1]} forward${f[1]>1?"s":""} and ${f[2]} centre${f[2]>1?"s":""} on the court.`)}</button>`}).join("")}</div></div>`;
   return `<section id="myteam"><div class="sec-head"><div><div class="eyebrow">${saved?facts("Saved for the daily report",savedTeam.updated&&`updated ${esc(fmtDate(savedTeam.updated))}`):facts("Not saved for the daily report yet","changed in this browser only")}</div><h2>My team</h2></div>
    <div class="mt-actions">${SYNC.mode==="on"?`<span id="syncPill" class="syncpill ${SYNC.status==="fail"?"bad":SYNC.status==="saving"?"busy":"ok"}">${syncLabel()}</span>`:""}</div></div>
@@ -1672,8 +1680,8 @@ function myteam(){
       ${["C","F","G"].map(k=>`<div class="crow" data-row="${k}">${cr.rows[k].map(i=>slotHtml(i,cr.epos[i])).join("")}</div>`).join("")}
     </div>
     <div class="mt-side">
-      <div class="benchrow"><div class="lbl">${facts("6th man","counts 100%")}</div>${slotHtml(5)}</div>
-      <div><div class="lbl">${facts("Bench","counts 50%")}</div><div class="bench">${[6,7,8,9].map(i=>slotHtml(i)).join("")}</div></div>
+      <div class="benchrow"><div class="lbl">${facts("6th man","counts 100%")}</div>${slotHtml(5,bp[5],true)}</div>
+      <div><div class="lbl">${facts("Bench","counts 50%")}</div><div class="bench">${[6,7,8,9].map(i=>slotHtml(i,bp[i],true)).join("")}</div></div>
       <div class="mt-coach"><div class="lbl">Head coach</div><button type="button" class="slot coachslot${coach?"":" empty"}" data-coach-slot>${coach?`<b>${esc(coach.name)}</b><small>${facts(TEAMS[coach.team][0],`${coach.price.toFixed(1)} cr`)}</small>`:'<span class="plus">+</span><small>Add coach</small>'}</button></div>
       <div class="mt-money"><div><div class="lbl"><label for="bank">Bank (credits left)</label></div><input id="bank" class="num-input" type="number" step="0.1" min="0" max="30" value="${team.bank}"></div><div><div class="lbl">Team value</div><div class="tv">${teamValue().toFixed(1)}<small> cr</small></div></div>
       <div class="mt-app"><div class="lbl"><label for="appCr">Credits in the app</label></div><input id="appCr" class="num-input" type="number" step="0.1" min="80" max="200" value="${appCredits(team,D.round)??""}" placeholder="${budgetNow().toFixed(1)}">
@@ -1681,7 +1689,7 @@ function myteam(){
     </div>
    </div>
    ${bar}
-   <div class="checks">${checks}</div>
+   ${faults.length?`<ul class="mt-faults" role="status">${faults.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
    ${resetSlots===JSON.stringify(team.slots)&&!saved?`<p class="note mt-reset" role="status">Back to the squad that played Round ${D.round-1}, not saved yet. The proposal below now plans this round's trades from the start: apply it, then save.</p>`:""}
    <div class="mt-save">${resetBtn()}${saved?"":`<button type="button" class="chip-toggle" id="resetTeam">Undo changes</button>`}<button type="button" class="btn-primary" id="saveTeam">Save for daily report</button></div>
    <p class="mt-err" id="saveErr" role="alert" hidden></p>
