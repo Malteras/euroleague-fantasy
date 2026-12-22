@@ -41,7 +41,7 @@
  "fit": false,
  "only": false,
  "tag": null,
- "dtab": "overview",
+ "dtab": "games",
  "allGames": false,
  "collapsed": [],
  "form": null,
@@ -65,5 +65,5 @@
   "t": "BJK"
  },
  "maxTAuto": "16:false",
- "savedAt": "2026-12-22T18:07:44.169Z"
+ "savedAt": "2026-12-22T18:08:01.607Z"
 }
