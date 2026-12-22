@@ -42,7 +42,7 @@
  "only": false,
  "tag": null,
  "dtab": "overview",
- "allGames": true,
+ "allGames": false,
  "collapsed": [],
  "form": null,
  "coachView": "five",
@@ -65,5 +65,5 @@
   "t": "BJK"
  },
  "maxTAuto": "16:false",
- "savedAt": "2026-12-22T18:07:38.804Z"
+ "savedAt": "2026-12-22T18:07:44.169Z"
 }
