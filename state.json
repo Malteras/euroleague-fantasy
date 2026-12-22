@@ -39,7 +39,7 @@
  "maxOwn": null,
  "fit": false,
  "only": false,
- "tag": "Cheap with minutes",
+ "tag": null,
  "dtab": "overview",
  "allGames": false,
  "collapsed": [],
@@ -64,5 +64,5 @@
   "t": "BJK"
  },
  "maxTAuto": "16:false",
- "savedAt": "2026-12-22T18:07:19.614Z"
+ "savedAt": "2026-12-22T18:07:24.596Z"
 }
