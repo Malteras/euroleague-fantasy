@@ -1,0 +1,268 @@
+{
+ "round": 20,
+ "deadline": "2026-12-29",
+ "snapshotTaken": "2026-12-24",
+ "code": "7d4d9b2",
+ "squad": {
+  "players": [
+   23,
+   160,
+   7,
+   118,
+   66,
+   347,
+   159,
+   358,
+   217,
+   361
+  ],
+  "coach": "MIL",
+  "cap": 23,
+  "bank": 0
+ },
+ "proposals": [
+  {
+   "mode": "q",
+   "lam": 0,
+   "pts": 150.4,
+   "cost": 114.4,
+   "trades": [
+    {
+     "coach": true,
+     "out": {
+      "team": "MIL",
+      "short": "Luca Banchi",
+      "price": 5.5,
+      "x": 0.1
+     },
+     "in": {
+      "team": "VIR",
+      "short": "Alex Mumbru",
+      "price": 5.3,
+      "x": 6.5
+     }
+    }
+   ],
+   "squad": [
+    23,
+    160,
+    7,
+    118,
+    66,
+    347,
+    159,
+    358,
+    217,
+    361
+   ],
+   "coach": "VIR"
+  },
+  {
+   "mode": "m",
+   "lam": 0,
+   "pts": 153.1,
+   "cost": 114.4,
+   "trades": [
+    {
+     "coach": true,
+     "out": {
+      "team": "MIL",
+      "short": "Luca Banchi",
+      "price": 5.5,
+      "x": 0.1
+     },
+     "in": {
+      "team": "VIR",
+      "short": "Alex Mumbru",
+      "price": 5.3,
+      "x": 6.5
+     }
+    }
+   ],
+   "squad": [
+    23,
+    160,
+    7,
+    118,
+    66,
+    347,
+    159,
+    358,
+    217,
+    361
+   ],
+   "coach": "VIR"
+  },
+  {
+   "mode": "q",
+   "lam": 20,
+   "pts": 150.4,
+   "cost": 114.4,
+   "trades": [
+    {
+     "coach": true,
+     "out": {
+      "team": "MIL",
+      "short": "Luca Banchi",
+      "price": 5.5,
+      "x": 0.1
+     },
+     "in": {
+      "team": "VIR",
+      "short": "Alex Mumbru",
+      "price": 5.3,
+      "x": 6.5
+     }
+    }
+   ],
+   "squad": [
+    23,
+    160,
+    7,
+    118,
+    66,
+    347,
+    159,
+    358,
+    217,
+    361
+   ],
+   "coach": "VIR"
+  },
+  {
+   "mode": "m",
+   "lam": 20,
+   "pts": 153.1,
+   "cost": 114.4,
+   "trades": [
+    {
+     "coach": true,
+     "out": {
+      "team": "MIL",
+      "short": "Luca Banchi",
+      "price": 5.5,
+      "x": 0.1
+     },
+     "in": {
+      "team": "VIR",
+      "short": "Alex Mumbru",
+      "price": 5.3,
+      "x": 6.5
+     }
+    }
+   ],
+   "squad": [
+    23,
+    160,
+    7,
+    118,
+    66,
+    347,
+    159,
+    358,
+    217,
+    361
+   ],
+   "coach": "VIR"
+  }
+ ],
+ "lineup": {
+  "pts": 144,
+  "court": [
+   {
+    "id": 159,
+    "short": "Jones",
+    "team": "CZV",
+    "pos": "G",
+    "price": 14.2,
+    "x": 21.1
+   },
+   {
+    "id": 23,
+    "short": "Maledon",
+    "team": "RMB",
+    "pos": "G",
+    "price": 15.4,
+    "x": 19.8
+   },
+   {
+    "id": 160,
+    "short": "Carter",
+    "team": "CZV",
+    "pos": "G",
+    "price": 9.3,
+    "x": 10.7
+   },
+   {
+    "id": 7,
+    "short": "Vezenkov",
+    "team": "OLY",
+    "pos": "F",
+    "price": 19.8,
+    "x": 23
+   },
+   {
+    "id": 66,
+    "short": "Wright",
+    "team": "MIL",
+    "pos": "C",
+    "price": 17.7,
+    "x": 19.6
+   }
+  ],
+  "six": {
+   "id": 118,
+   "short": "Diarra",
+   "team": "VIR",
+   "pos": "C",
+   "price": 14.3,
+   "x": 16.9
+  },
+  "bench": [
+   {
+    "id": 361,
+    "short": "Davidovac",
+    "team": "CZV",
+    "pos": "F",
+    "price": 5.2,
+    "x": 5.7
+   },
+   {
+    "id": 217,
+    "short": "Kramer",
+    "team": "CZV",
+    "pos": "G",
+    "price": 4.8,
+    "x": 3.8
+   },
+   {
+    "id": 358,
+    "short": "Ricci",
+    "team": "MIL",
+    "pos": "F",
+    "price": 4.4,
+    "x": 3.7
+   },
+   {
+    "id": 347,
+    "short": "Bertans",
+    "team": "DUB",
+    "pos": "F",
+    "price": 4,
+    "x": 2
+   }
+  ],
+  "captain": [
+   {
+    "id": 23,
+    "short": "Maledon",
+    "keepAt": 23
+   },
+   {
+    "id": 7,
+    "short": "Vezenkov",
+    "keepAt": null
+   }
+  ]
+ }
+}
