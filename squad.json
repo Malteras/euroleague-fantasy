@@ -2,46 +2,46 @@
  "updated": "2026-12-24",
  "players": [
   23,
-  181,
-  347,
-  7,
-  66,
+  280,
   159,
+  7,
   118,
-  342,
+  181,
+  275,
   361,
-  358
+  358,
+  347
  ],
- "coach": "MIL",
- "bank": 1.1,
+ "coach": "BAY",
+ "bank": 1.5,
  "slots": [
   23,
-  181,
-  347,
-  7,
-  66,
+  280,
   159,
+  7,
   118,
-  342,
+  181,
+  275,
   361,
-  358
+  358,
+  347
  ],
- "cap": 23,
+ "cap": 280,
  "credits": {
-  "total": 113.5,
-  "round": 19
+  "total": 114.6,
+  "round": 20
  },
  "names": [
   "Théo Maledon",
-  "Kamar Baldwin",
-  "Davis Bertans",
-  "Sasha Vezenkov",
-  "Moses Wright",
+  "Carlik Jones",
   "Chris Jones",
+  "Sasha Vezenkov",
   "Aliou Diarra",
-  "Agustin Ubal",
+  "Kamar Baldwin",
+  "Kenan Kamenjaš",
   "Dejan Davidovac",
-  "Giampaolo Ricci"
+  "Giampaolo Ricci",
+  "Davis Bertans"
  ],
- "coachName": "Luca Banchi"
+ "coachName": "Anton Gavel"
 }
