@@ -1,30 +1,30 @@
 {
  "updated": "2026-12-24",
  "players": [
+  275,
+  118,
+  347,
   23,
   280,
-  159,
-  7,
-  118,
   181,
-  275,
-  361,
   358,
-  347
+  361,
+  159,
+  7
  ],
  "coach": "BAY",
  "bank": 1.5,
  "slots": [
+  275,
+  118,
+  347,
   23,
   280,
-  159,
-  7,
-  118,
   181,
-  275,
-  361,
   358,
-  347
+  361,
+  159,
+  7
  ],
  "cap": 280,
  "credits": {
@@ -32,16 +32,16 @@
   "round": 20
  },
  "names": [
+  "Kenan Kamenjaš",
+  "Aliou Diarra",
+  "Davis Bertans",
   "Théo Maledon",
   "Carlik Jones",
-  "Chris Jones",
-  "Sasha Vezenkov",
-  "Aliou Diarra",
   "Kamar Baldwin",
-  "Kenan Kamenjaš",
-  "Dejan Davidovac",
   "Giampaolo Ricci",
-  "Davis Bertans"
+  "Dejan Davidovac",
+  "Chris Jones",
+  "Sasha Vezenkov"
  ],
  "coachName": "Anton Gavel"
 }
