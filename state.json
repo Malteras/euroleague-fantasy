@@ -41,7 +41,7 @@
  "fit": false,
  "only": false,
  "tag": null,
- "dtab": "fixtures",
+ "dtab": "overview",
  "allGames": false,
  "collapsed": [],
  "form": null,
@@ -65,5 +65,5 @@
   "t": "BJK"
  },
  "maxTAuto": "20:false",
- "savedAt": "2026-12-24T12:14:44.233Z"
+ "savedAt": "2026-12-24T12:14:47.275Z"
 }
