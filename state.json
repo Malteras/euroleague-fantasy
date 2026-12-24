@@ -46,7 +46,28 @@
  "collapsed": [],
  "form": null,
  "coachView": "five",
- "team": null,
+ "team": {
+  "slots": [
+   23,
+   181,
+   347,
+   7,
+   66,
+   159,
+   118,
+   342,
+   361,
+   358
+  ],
+  "coach": "MIL",
+  "bank": 1.1,
+  "cap": 23,
+  "credits": {
+   "total": 113.5,
+   "round": 19
+  },
+  "base": "2026-12-21"
+ },
  "budgetTouched": false,
  "calOpen": true,
  "rf": "el",
@@ -65,5 +86,5 @@
   "t": "BJK"
  },
  "maxTAuto": "20:false",
- "savedAt": "2026-12-24T11:36:20.525Z"
+ "savedAt": "2026-12-24T11:36:39.880Z"
 }
